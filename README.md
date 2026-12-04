@@ -904,6 +904,30 @@ These options work with the `-t` option.
     all columns including the last to be padded to their calculated
     width.
 
+# CONTROL SEQUENCE
+
+A program which makes the input can tell what a line needs, by a
+private OSC sequence at the start of the line:
+
+    ESC ] 2674 ; need=N ESC \
+
+- **need**=_N_
+
+    The line needs _N_ lines in the pane, itself included, as `.ne` of
+    [roff(7)](http://man.he.net/man7/roff) does.  When they are not left, the line goes to the top of
+    the next pane, and empty lines are left behind.  A heading with
+    `need=4` is followed by an empty line and two lines of text in the
+    same pane.
+
+        $ printf '\033]2674;need=4\033\\Heading\n\ntext\ntext\n'
+
+    When the line is folded, the lines added by folding are needed as
+    well.  It is ignored when all the rest of the text fits in the pane,
+    and when _N_ is more than the height of a pane.
+
+The sequence has no width, and is not left in the output.  Fields are
+separated by `;`, and unknown ones are ignored.
+
 # DEFAULT ALIASES
 
 The following options are defined in `App::ansicolumn::default.pm`.

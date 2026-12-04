@@ -5,7 +5,7 @@ use warnings;
 use utf8;
 
 # defined in App::ansicolumn
-our($GROUP_SEP, $GROUP_FIRST, $GROUP_MARK);
+our($GROUP_SEP, $GROUP_FIRST, $GROUP_MARK, $LINE_OSC);
 
 ######################################################################
 # Object interface
@@ -107,6 +107,7 @@ sub set_layout {
     $obj->do_space_layout($dp, @part)
         ->do_fillup($dp);
     strip_group_marks($dp) if $obj->intact;
+    strip_line_osc($dp);
     return $obj;
 }
 
@@ -115,6 +116,24 @@ sub set_layout {
 sub strip_group_marks {
     my $dp = shift;
     s/^$GROUP_MARK// for @$dp;
+}
+
+# need=N of $LINE_OSC, or 0
+sub line_need {
+    my $line = shift;
+    $line =~ $LINE_OSC && $1 =~ /(?:^|;)need=([0-9]+)(?:;|\z)/ ? $1 : 0;
+}
+
+# The lines folded from a line are all needed
+sub add_need {
+    my($line, $add) = @_;
+    my $need = line_need($line) or return $line;
+    $line =~ s/^\e\]2674;[^\a\e]*?\bneed=\K[0-9]+/$need + $add/er;
+}
+
+sub strip_line_osc {
+    my $dp = shift;
+    s/$LINE_OSC// for @$dp;
 }
 
 sub do_space_layout {
@@ -159,9 +178,15 @@ sub space_layout {
 	}
 	# A group which goes over the bottom of this pane, and is not
 	# higher than a pane, goes to the top of the next: empty lines
-	# are put before it.
+	# are put before it.  So does a line which needs more lines than
+	# are left in this pane, unless all the rest fits.
 	my $bottom = $top + $height;
 	for (my $i = $top + 1; $i < $bottom and $i < @$dp; $i++) {
+	    my $need = line_need($dp->[$i]);
+	    if ($need <= $height and min($i + $need, scalar @$dp) > $bottom) {
+		splice @$dp, $i, 0, ('') x ($bottom - $i);
+		last;
+	    }
 	    $dp->[$i] =~ /^$GROUP_FIRST/ or next;
 	    my $end = $i;
 	    $end++ while $end < $#$dp and $dp->[$end + 1] =~ /^$GROUP_SEP/;

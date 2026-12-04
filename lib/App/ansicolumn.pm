@@ -37,6 +37,14 @@ our $GROUP_MARK  = qr/[\x1D\x1E]/;
 # --pane-osc: a private OSC, which terminals ignore, at the start of
 # each pane, for a program which reads the output, as ansi2pdf
 our $PANE_OSC = "\e]7772;\e\\";
+# What a program which makes the text tells of a line, by a private OSC
+# at the start of it, which terminals ignore:
+#
+#     ESC ] 2674 ; key=value ; ... ESC \
+#
+# need=N: the line needs N lines in the pane, itself included, as .ne
+# of roff does.  Other keys are ignored.
+our $LINE_OSC = qr/^\e\]2674;([^\a\e]*+)(?:\e\\|\a)/;
 
 sub ansicolumn {
     __PACKAGE__->new->perform(@_);
@@ -423,6 +431,7 @@ sub parallel_out {
     if ($obj->intact) {
 	$_->replace(sub { $_[0] =~ s/^$GROUP_MARK//r }) for @files;
     }
+    $_->replace(sub { $_[0] =~ s/$LINE_OSC//r }) for @files;
     # for the labels: every file is a pane
     $obj->{_total_panes} = @files;
     $obj->{_total_pages} = roundup(scalar @files, $obj->pane) / $obj->pane;
@@ -549,6 +558,7 @@ sub prepare {
     }) if $intact;
     my @width;
     if ($obj->table) {
+	$doc->replace(sub { $_[0] =~ s/$LINE_OSC//r });
 	@width = map { length } $doc->lines;
     } else {
 	$doc->replace(sub {
@@ -650,7 +660,11 @@ sub set_contents {
 		map { ($_ ? $GROUP_SEP : $group) . $chops[$_] } keys @chops;
 	    };
 	}
-	$fp->replace($fold);
+	$fp->replace(sub {
+	    my @chops = $fold->(@_);
+	    $chops[0] = add_need($chops[0], $#chops) if @chops > 1;
+	    @chops;
+	});
     }
     elsif ($intact) {
 	# the mark of a group stays, for the layout
