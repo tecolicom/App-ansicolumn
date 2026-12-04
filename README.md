@@ -703,11 +703,11 @@ default, from the standard input.
 
 - **--**\[**no-**\]**isolation**
 
-    Allow a line to be isolated at the bottom of a pane when preceded by
-    a blank line.  Default true.  If false, move it to the top of the next
-    pane.  This applies to both single-line paragraphs (such as titles)
-    and the first line of multi-line paragraphs.  Negated by the
-    `--document` option.
+    Allow the first line of a paragraph (continuous non-blank lines) to be
+    isolated at the bottom of a pane.  Default true.  If false, move it to
+    the top of the next pane.  A paragraph of one line is not moved.  A
+    program which makes the input can keep a title with the text after it;
+    see ["CONTROL SEQUENCE"](#control-sequence).  Negated by the `--document` option.
 
 - **--tabstop**=# (DEFAULT: 8)
 
@@ -916,10 +916,14 @@ private OSC sequence at the start of the line:
     The line needs _N_ lines in the pane, itself included, as `.ne` of
     [roff(7)](http://man.he.net/man7/roff) does.  When they are not left, the line goes to the top of
     the next pane, and empty lines are left behind.  A heading with
-    `need=4` is followed by an empty line and two lines of text in the
-    same pane.
+    `need=3` is followed by an empty line and a line of text in the same
+    pane.
 
-        $ printf '\033]2674;need=4\033\\Heading\n\ntext\ntext\n'
+        $ printf '\033]2674;need=3\033\\Heading\n\ntext\ntext\n'
+
+    When the last of the lines is moved to the next pane by
+    `--no-isolation`, because it is the first line of a paragraph, the
+    line goes with it.
 
     When the line is folded, the lines added by folding are needed as
     well.  It is ignored when all the rest of the text fits in the pane,

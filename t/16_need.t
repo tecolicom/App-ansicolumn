@@ -98,6 +98,26 @@ my @T = qw(t1 t2 t3 t4);
     is_deeply($p->[1], [ 'h1', '', 'h2', '', qw(t1 t2) ], 'two headings');
 }
 
+# The first line of a paragraph is not isolated at the bottom of a pane
+# in the document mode.  The line which needs it goes with it.
+{
+    my $o = sub { panes(out(text(@_), @P, '-D')) };
+    my $p = $o->(qw(a b), '', need(3, 'h'), '', 'p1', '', 't');
+    is_deeply($p->[0], [ qw(a b), '', 'h', '', 'p1' ], 'a paragraph of one line: not moved');
+    is($p->[1][0], 't', 'a paragraph of one line: the next pane');
+    $p = $o->(qw(a b), '', need(3, 'h'), '', 'p1', 'p2');
+    is_deeply($p->[0], [ qw(a b), ('') x 4 ], 'a paragraph of two lines: the pane is left');
+    is_deeply([ @{$p->[1]}[0 .. 3] ], [ 'h', '', 'p1', 'p2' ], 'a paragraph of two lines: goes with the line');
+    $p = $o->(qw(a b), '', need(3, 'h'), '', 'p' x 12);
+    is_deeply([ @{$p->[1]}[0 .. 3] ], [ 'h', '', 'p' x 8, 'pppp' ], 'a folded line: goes with the line');
+    $p = $o->('a', need(5, 'h1'), '', need(3, 'h2'), '', 'p1', 'p2');
+    is_deeply($p->[1], [ 'h1', '', 'h2', '', 'p1', 'p2' ], 'two headings: go with the paragraph');
+    $p = $o->('a', '', need(3, 'h'), '', 'p1', 'p2', 'p3');
+    is_deeply($p->[0], [ 'a', '', 'h', '', 'p1', 'p2' ], 'two lines of the paragraph fit: not moved');
+    $p = panes(out(text(qw(a b), '', need(3, 'h'), '', 'p1', 'p2'), @P));
+    is_deeply($p->[0], [ qw(a b), '', 'h', '', 'p1' ], 'with --isolation: not moved');
+}
+
 # the sequence is of the first line only, and is taken out in any case
 {
     my $seq = "\e]2674;foo=1;need=4;bar\a";

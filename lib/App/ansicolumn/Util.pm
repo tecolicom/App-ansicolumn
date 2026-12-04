@@ -158,18 +158,26 @@ sub do_space_layout {
     return $obj;
 }
 
+# --no-isolation: the line before the bottom of a pane is the first of a
+# paragraph which goes on in the next pane
+sub isolated {
+    my $obj = shift;
+    my($dp, $bottom) = @_;
+    !$obj->isolation
+	and $bottom < @$dp
+	and $dp->[$bottom - 2] !~ /\S/
+	and $dp->[$bottom - 1] =~ /\S/
+	and $dp->[$bottom]     =~ /\S/;
+}
+
 sub space_layout {
     my $obj = shift;
     my($dp, $height) = @_;
     for (my $page = 0; (my $top = $page * $height) < @$dp; $page++) {
 	my $moved;
-	if ($height >= 4 and $top > 2 and !$obj->isolation) {
-	    if ($dp->[$top - 2] !~ /\S/ and
-		$dp->[$top - 1] =~ /\S/
-		) {
-		splice @$dp, $top - 1, 0, '';
-		$moved = 1;
-	    }
+	if ($height >= 4 and $top > 2 and $obj->isolated($dp, $top)) {
+	    splice @$dp, $top - 1, 0, '';
+	    $moved = 1;
 	}
 	if (not $moved and not $obj->white_space) {
 	    while ($top < @$dp and $dp->[$top] !~ /\S/) {
@@ -179,10 +187,12 @@ sub space_layout {
 	# A group which goes over the bottom of this pane, and is not
 	# higher than a pane, goes to the top of the next: empty lines
 	# are put before it.  So does a line which needs more lines than
-	# are left in this pane, unless all the rest fits.
+	# are left in this pane, unless all the rest fits.  When the last
+	# line it needs is to be moved as an isolated one, it goes with it.
 	my $bottom = $top + $height;
 	for (my $i = $top + 1; $i < $bottom and $i < @$dp; $i++) {
 	    my $need = line_need($dp->[$i]);
+	    $need++ if $i + $need == $bottom and $height >= 4 and $obj->isolated($dp, $bottom);
 	    if ($need <= $height and min($i + $need, scalar @$dp) > $bottom) {
 		splice @$dp, $i, 0, ('') x ($bottom - $i);
 		last;

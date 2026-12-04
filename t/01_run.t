@@ -66,7 +66,7 @@ for (
 
 my @isolation_opt = qw(-P6 -c40 --border=none);
 
-# single-line paragraph (title only)
+# a paragraph of one line is not isolated
 $stdin = join '', map "$_\n", qw(line1 line2 line3 line4), '', qw(TITLE), '', qw(line5 line6);
 
 for (
@@ -206,12 +206,12 @@ g     hh  iii
 81	82	83	84	85	86	87	88	89	90
 91	92	93	94	95	96	97	98	99	100
 @@ no-isolation-single
-line1   TITLE
-line2
-line3   line5
-line4   line6
+line1
+line2   line5
+line3   line6
+line4
 
-
+TITLE
 @@ isolation-single
 line1
 line2   line5
