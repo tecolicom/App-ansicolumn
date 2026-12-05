@@ -1,6 +1,6 @@
 package App::ansicolumn;
 
-our $VERSION = "1.73";
+our $VERSION = "1.74";
 
 use v5.14;
 use warnings;

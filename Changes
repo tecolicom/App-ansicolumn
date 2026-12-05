@@ -2,6 +2,17 @@ Revision history for Perl extension App-ansicolumn
 
 {{$NEXT}}
 
+1.74 2026-12-05T13:48:46Z
+
+    - A line which starts with ESC ] 2674 ; need=N ESC \ goes to the next
+      pane when N lines, itself included, are not left in the pane, as .ne
+      of roff does, so that a program like mdee can keep a heading with
+      the text after it
+
+    - --no-isolation (and --document) does not move a paragraph of one line
+      at the bottom of a pane any more, as before 1.52; a title is kept with
+      the text after it by the sequence above
+
 1.73 2026-11-26T09:10:36Z
 
     - --pane-osc marks the start of each pane by a private OSC

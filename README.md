@@ -92,7 +92,7 @@ Default alias options:
 
 # VERSION
 
-Version 1.73
+Version 1.74
 
 # DESCRIPTION
 
