@@ -804,6 +804,11 @@ it, as in F<~/.ansicolumnrc>:
 
     option default --highlight=gnu
 
+The background of a style of the highlighter, as that of
+C<breezedark> of pandoc, is not shown: the lines are of their own
+lengths, and it would end where each line does.  The colors of the
+text are those of the style.
+
 The highlighters are those of L<Text::ANSI::Highlight>.  The files
 are read through L<IO::Factotum>, to which
 L<Text::ANSI::Highlight::IO> gives the highlighter.

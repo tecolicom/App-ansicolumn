@@ -774,6 +774,11 @@ default, from the standard input.
 
         option default --highlight=gnu
 
+    The background of a style of the highlighter, as that of
+    `breezedark` of pandoc, is not shown: the lines are of their own
+    lengths, and it would end where each line does.  The colors of the
+    text are those of the style.
+
     The highlighters are those of [Text::ANSI::Highlight](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AHighlight).  The files
     are read through [IO::Factotum](https://metacpan.org/pod/IO%3A%3AFactotum), to which
     [Text::ANSI::Highlight::IO](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AHighlight%3A%3AIO) gives the highlighter.

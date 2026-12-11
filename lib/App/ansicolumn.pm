@@ -294,11 +294,14 @@ sub perform {
     }
     # --highlight[=NAME]: Text::ANSI::Highlight::IO gives the
     # highlighter of the name to IO::Factotum, the default one without
-    # the name.
+    # the name.  The background of the highlighter is taken out: the
+    # lines are of their own lengths, and the background of each
+    # would end where it does.
     if (defined(my $name = $obj->highlight)) {
 	eval { require Text::ANSI::Highlight::IO; 1 }
 	    or die "--highlight requires Text::ANSI::Highlight::IO.\n";
-	eval { Text::ANSI::Highlight::IO->setup($name eq '' ? () : $name); 1 }
+	eval { Text::ANSI::Highlight::IO->setup($name eq '' ? () : $name,
+						 background => 0); 1 }
 	    or die $@ =~ s/ at .* line \d+\.?\n\z/\n/r;
     }
 

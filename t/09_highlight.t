@@ -32,7 +32,7 @@ for (['f1', "one\ntwo\n"], ['f2', "three\n"], ['j1', "あいう\n"], ['plain', "
     my $path = "$dir/lib/Text/ANSI/Highlight";
     require File::Path;
     File::Path::make_path($path);
-    for (['pandoc', 31], ['sourcehighlight', 32]) {
+    for (['pandoc', 31], ['sourcehighlight', 32], ['skylighting', '33;44']) {
 	my($name, $color) = @$_;
 	open my $fh, '>', "$path/$name.pm" or die;
 	print $fh <<"END";
@@ -74,6 +74,11 @@ subtest '--highlight' => sub {
     is ac(qw(--hi=gnu --hi -C1 f1)), $pan, '--hi after --hi=gnu';
     like ac(qw(--hi=nosuch -C1 f1)), qr/nosuch: no such highlighter/, 'unknown name';
 };
+
+# The background of the highlighter is not shown: the lines are of
+# their own lengths, and their background would end where each ends.
+# The color of the text stays.
+is ac(qw(--hi=sky -C1 f1)), $c->(33, qw(one two)), 'without the background';
 
 subtest 'files' => sub {
     is ac(qw(--hi -C1 plain)), "text\n", 'a file which is not colored is as it is';

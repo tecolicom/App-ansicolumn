@@ -53,7 +53,7 @@
             "Term::ReadKey" : "0",
             "Text::ANSI::Fold" : "2.3901",
             "Text::ANSI::Fold::Util" : "1.05",
-            "Text::ANSI::Highlight" : "0.02",
+            "Text::ANSI::Highlight" : "0.04",
             "Text::ANSI::Printf" : "2.07",
             "perl" : "v5.16.0"
          }
