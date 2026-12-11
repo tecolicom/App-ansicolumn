@@ -160,6 +160,7 @@ use Getopt::EX::Hashed 1.0701; {
 
     has '+help' => sub {
 	pod2usage
+	    -exitval  => 0,
 	    -verbose  => 99,
 	    -sections => [ qw(SYNOPSIS VERSION) ];
     };
