@@ -2,6 +2,29 @@ Revision history for Perl extension App-ansicolumn
 
 {{$NEXT}}
 
+2.00 2026-12-21T09:06:09Z
+
+    - Two changes are not compatible with 1.x: the margin of the border,
+      and the definition of a style by add_style, as told below
+
+    - The margin between the border and the text is not a part of the
+      border style any more; --inset=LEFT[,RIGHT] gives it, and it is a
+      column on both sides by default, for every style, and with
+      --no-border, too.  Before, box and others had one on the left only,
+      and vbar, ascii-box and none had none.  --inset=0 takes it out
+
+    - A style given to add_style has only the lines; take the spaces for
+      the margin out of the styles of your own
+
+    - --border-style=STYLE+STYLE puts the parts of styles together, and
+      STYLE::c leaves only the center blank
+
+    - --ask-geometry tells the sizes of the border, the margin and the
+      panes, for a program which calls ansicolumn
+
+    - --pane-width (-S) lays out as many panes as fit in the width; there
+      was one less when only the border between the panes was over
+
 1.75 2026-12-21T02:57:31Z
 
     - --border-style takes the parts of the style to draw, as frame:rbc
