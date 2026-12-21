@@ -48,7 +48,7 @@ is bs('box::c+line:c'), bs('box+line:c'), 'an empty DRAW is the parts not in BLA
 }
 
 {
-    qx{"$^X" -Ilib script/ansicolumn --border --bs=box+random:c /dev/null 2>&1};
+    qx{"$^X" -Ilib script/ansicolumn --border --bs=box+random:c $0 2>&1};
     is $? >> 8, 0, 'random in a combination';
 }
 
