@@ -78,7 +78,7 @@ is_deeply [ App::ansicolumn::Border->new->inset ], [ 1, 1 ], "inset is 1 on both
     my $margin = sub {
 	my($s, $place, $i) = @_;
 	my @row = map { substr $s->get($place, $_), $i, 1 } 0 .. 2;
-	my @line = map { length ? $_ : ' ' } $s->get('top'), '', $s->get('bottom');
+	my @line = map { length($_) ? $_ : ' ' } $s->get('top'), '', $s->get('bottom');
 	3 == grep { $row[$_] eq $line[$_] } 0 .. 2;
     };
     my @bad;
