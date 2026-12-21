@@ -60,4 +60,9 @@ is bs('box::c+line:c'), bs('box+line:c'), 'an empty DRAW is the parts not in BLA
     like $out, qr/line:x: Unknown border part\./, 'an unknown part: message';
 }
 
+{
+    my $out = qx{"$^X" -Ilib script/ansicolumn --border --bs=box+ /dev/null 2>&1};
+    is $out, "box+: Unknown style.\n", 'a style without the name';
+}
+
 done_testing;

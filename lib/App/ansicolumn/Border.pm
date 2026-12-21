@@ -31,27 +31,12 @@ This is experimental implementation and subject to change.
 use v5.14;
 use warnings;
 use utf8;
-use Data::Dumper;
-use Text::ANSI::Fold::Util qw(ansi_width);
 
 my %template = (
-    __DEFAULT__ => 'space',
-    space => {
-	top    => '',
-	left   => '',
-	center => '',
-	right  => '',
-	bottom => '',
-    },
-    none => {
-	top    => '',
-	left   => '',
-	center => '',
-	right  => '',
-	bottom => '',
-    },
-    side  => { right => '' , left => '' },
-    left  => { right => ''  , left => '' },
+    none  => {},
+    space => {},
+    side  => {},
+    left  => {},
     line => {
 	center => "│", # "\x{2502}"
     },
@@ -103,12 +88,9 @@ my %template = (
     },
     c_box => {
 	top          =>   '*',
-	left         => [ '/*',
-			  '/*' ],
-	center       => [ '*/ /*',
-			  '*/ /*' ],
-	right        => [ '*/',
-			  '*/' ],
+	left         => '/*',
+	center       => '*/ /*',
+	right        => '*/',
 	bottom       =>   '*',
     },
     c_box2 => {
@@ -192,15 +174,9 @@ my %template = (
     ladder => {
 	top    =>    "─",
 	bottom =>    "─",
-	left   => [ ""  ,
-		    ""  ,
-		    "" ],
 	center => [ "┬"  ,
 		    "│"  ,
 		    "┴" ],
-	right  => [ ""   ,
-		    ""   ,
-		    ""  ],
     },
     frame => {
 	top    =>    "─",
@@ -233,16 +209,12 @@ my %template = (
 	left   => [ "┌"  ,
 		    "│"  ,
 		    "└" ],
-	center => [ ""  ,
-		    ""  ,
-		    "" ],
 	right  => [ "┐"   ,
 		    "│"   ,
 		    "┘"  ],
 	bottom =>    "─",
     },
     thin_shadow => {
-	top    =>   "",
 	left   => [ " "  ,
 		    " "  ,
 		    "▝" ],
@@ -255,10 +227,7 @@ my %template = (
 	bottom =>   "▀",
     },
     shadow => {
-	top    =>   "",
-	left   => [ " "  ,
-		    " "  ,
-		    " " ],
+	left   => " ",
 	center => [ "▄ " ,
 		    "█ " ,
 		    "▀ " ],
@@ -295,54 +264,30 @@ my %template = (
     },
     fat_box => {
 	top    =>   "▀",
-	left   => [ "█"  ,
-		    "█"  ,
-		    "█" ],
-	center => [ "█ █"  ,
-		    "█ █"  ,
-		    "█ █" ],
-	right  => [ "█" ,
-		    "█" ,
-		    "█" ],
+	left   => "█",
+	center => "█ █",
+	right  => "█",
 	bottom =>   "▄",
     },
     very_fat_box => {
 	top    =>   "█",
-	left   => [ "██"  ,
-		    "██"  ,
-		    "██" ],
-	center => [ "██  ██"  ,
-		    "██  ██"  ,
-		    "██  ██" ],
-	right  => [ "██" ,
-		    "██" ,
-		    "██" ],
+	left   => "██",
+	center => "██  ██",
+	right  => "██",
 	bottom =>   "█",
     },
     fat_frame => {
 	top    =>   "▀",
-	left   => [ "█"  ,
-		    "█"  ,
-		    "█" ],
-	center => [ "█"  ,
-		    "█"  ,
-		    "█" ],
-	right  => [ "█" ,
-		    "█" ,
-		    "█" ],
+	left   => "█",
+	center => "█",
+	right  => "█",
 	bottom =>   "▄",
     },
     very_fat_frame => {
 	top    =>   "█",
-	left   => [ "██"  ,
-		    "██"  ,
-		    "██" ],
-	center => [ "██"  ,
-		    "██"  ,
-		    "██" ],
-	right  => [ "██" ,
-		    "██" ,
-		    "██" ],
+	left   => "██",
+	center => "██",
+	right  => "██",
 	bottom =>   "█",
     },
     fat_dash_box => {
@@ -368,15 +313,15 @@ my %template = (
     },
     checker_box => {
 	top    => "▘",
-	left   => [ "▚", "▚", "▚" ],
-	center => [ "▚ ▚", "▚ ▚", "▚ ▚" ],
+	left   => "▚",
+	center => "▚ ▚",
 	right  => "▚",
 	bottom => "▗",
     },
     checker_frame => {
 	top    => "▘",
-	left   => [ "▚", "▚", "▚" ],
-	center => [ "▚", "▚", "▚" ],
+	left   => "▚",
+	center => "▚",
 	right  => "▚",
 	bottom => "▗",
     },
@@ -437,7 +382,6 @@ my %template = (
 	center => [ "┌┐"  , # "\x{250c}\x{2510}"
 		    "││"  , # "\x{2502}\x{2502}"
 		    "└┘" ], # "\x{2514}\x{2518}"
-	left => '',
     },
     round_ribbon => {
 	center => [ "╭╮"  , # "\x{256D}\x{256E}"
@@ -464,68 +408,48 @@ my %template = (
 	bottom => " ",
     },
     bracket => {
-	top    => "",
 	left   => [ "┌", "│", "└" ],
 	center => [ "┐ ┌", "│ │", "┘ └" ],
 	right  => [ "┐", "│" , "┘" ],
-	bottom => "",
     },
     side_bracket => {
-	top    => "",
 	left   => [ "┌", "│", "└" ],
 	center => [ "╷", "│", "╵" ],
 	right  => [ "┐", "│" , "┘" ],
-	bottom => "",
     },
     left_bracket => {
-	top    => "",
 	left   => [ "┌", "│", "└" ],
 	center  => [ "┌", "│", "└" ],
-	bottom => "",
     },
     right_bracket => {
-	top    => "",
 	center => [ "┐", "│" , "┘" ],
 	right  => [ "┐", "│" , "┘" ],
-	bottom => "",
     },
     paren => {
-	top    => "",
 	left   => [ "⎛", "⎜", "⎝" ],
 	center => [ "⎞ ⎛", "⎟ ⎜", "⎠ ⎝" ],
 	right  => [ "⎞", "⎟" , "⎠" ],
-	bottom => "",
     },
     );
 
-use Clone qw(clone);
-
 for my $style (qw(line vbar hline bottom_line box dash_box shadow_box ladder frame dash_frame page_frame comb rake mesh bracket side_bracket left_bracket right_bracket
 		  dumbbell ribbon)) {
-    $template{$style} // next;
-    my $new = $template{"heavy_$style"} = clone $template{$style};
-    while (my($k, $v) = each %$new) {
-	for (ref $v ? @$v : $new->{$k}) {
-	    $_ = heavy($_);
-	}
-    }
+    my $base = $template{$style};
+    $template{"heavy_$style"} = {
+	map {
+	    my $v = $base->{$_};
+	    $_ => ref $v ? [ map { heavy($_) } @$v ] : heavy($v);
+	} keys %$base
+    };
 }
 
 sub heavy {
     $_[0] =~ tr[─│┌┐└┘├┤┬┴┼╴╵╶╷][━┃┏┓┗┛┣┫┳┻╋╸╹╺╻]r;
 }
 
-# handle alias styles
-for my $style (keys %template) {
-    while (not ref (my $alias = $template{$style})) {
-	($template{$style} = $template{$alias}) // last;
-    }
-}
-
 sub new {
     my $class = shift;
-    my $style = @_ ? shift : '__DEFAULT__';
-    (bless { %template, __INSET__ => [ 1, 0 ] }, $class)->style($style);
+    (bless { %template, __INSET__ => [ 1, 0 ] }, $class)->style(shift // 'none');
 }
 
 sub styles {
@@ -533,29 +457,25 @@ sub styles {
     grep { $_ !~ /^__/ } sort keys %$obj;
 }
 
-# STYLE:DRAW:BLANK draws the parts in DRAW, leaves the parts in BLANK
-# blank, and closes up the others.  -DRAW names the parts not to draw.
-# Return the name of the style, and DRAW and BLANK (DRAW is undefined
-# without them).
+# The parts, by their letters
+my %part = (t => 'top', b => 'bottom', l => 'left', r => 'right', c => 'center');
+
+# STYLE:DRAW:BLANK draws the parts in DRAW and leaves the parts in
+# BLANK blank.  -DRAW names the parts not to draw, and an empty DRAW
+# draws the parts not in BLANK: STYLE, STYLE: and STYLE:: are the same.
+# Return the name of the style, DRAW and BLANK.
 sub _piece {
     my($obj, $s) = @_;
-    my($draw, $blank);
-    my($name, $rest) = split /:/, $s, 2;
-    if (defined $rest) {
-	($draw, $blank) = split /:/, $rest, 2;
-	$draw //= '';		# STYLE:, where split gives nothing
-	$blank //= '';
-	my $minus = $draw =~ s/^-//;
-	for ($draw, $blank) {
-	    /^[tblrcnswe]*\z/ or die "$s: Unknown border part.\n";
-	    tr[nswe][tblr];
-	}
-	$draw = join '', grep { index($draw, $_) < 0 } qw(t b l r c)
-	    if $minus;
-	# an empty DRAW draws the parts not in BLANK: STYLE:, STYLE:: and
-	# STYLE are the same, and STYLE::c leaves only the center blank
-	$draw = join '', grep { index($blank, $_) < 0 } qw(t b l r c)
-	    if $draw eq '' and not $minus;
+    my($name, $draw, $blank) = split /:/, $s, 3;
+    $_ //= '' for $name, $draw, $blank;
+    my $minus = $draw =~ s/^-//;
+    for ($draw, $blank) {
+	/^[tblrcnswe]*\z/ or die "$s: Unknown border part.\n";
+	tr[nswe][tblr];
+    }
+    if ($minus or $draw eq '') {
+	my $not = $minus ? $draw : $blank;
+	$draw = join '', grep { index($not, $_) < 0 } keys %part;
     }
     if ($name =~ /^random$/i) {
 	my @styles = $obj->styles;
@@ -564,30 +484,57 @@ sub _piece {
     ($name =~ tr[-][_]r, $draw, $blank);
 }
 
+# Set the style, STYLE[:DRAW[:BLANK]] joined by +.  Each part is taken
+# from the last style which draws it or leaves it blank, and the parts
+# named by none are closed up: they are removed, and the panes get their
+# columns.  A blank top or bottom is a line of spaces, where labels are
+# shown, and a blank left, right or center keeps its width.
 sub style {
-    my $obj = shift;
-    return $obj->{__STYLE__} unless @_;
-    my $s = shift;
-    # STYLE+STYLE: the parts of the styles together (see _combine)
-    my @pieces = map { [ $obj->_piece($_) ] } split /\+/, $s, -1;
-    $obj->{$_->[0]} or return undef for @pieces;
-    $obj->{__STYLE__} = $s =~ tr[-][_]r
-	unless @pieces == 1 and $s =~ /^random(?::|$)/i;
-    my $hash;
-    if (@pieces > 1) {
-	$hash = $obj->_combine(@pieces);
-    } else {
-	my($style, $draw, $blank) = @{$pieces[0]};
-	undef $draw if defined $draw
-	    and 5 == grep { index($draw, $_) >= 0 } qw(t b l r c);
-	$hash = defined $draw
-	    ? _parts($obj->{$style}, $draw, $blank) : $obj->{$style};
+    my($obj, $s) = @_;
+    my(%from, %how);
+    for (split /\+/, $s, -1) {
+	my($name, $draw, $blank) = $obj->_piece($_);
+	my $style = $obj->{$name} or return undef;
+	@from{split //, $blank . $draw} = ($style) x length($blank . $draw);
+	$how{$_} = 'blank' for split //, $blank;
+	$how{$_} = 'draw'  for split //, $draw;
     }
-    # the lines alone: a part which the style does not have is of space
-    $obj->{__LINES__} = {
-	map { $_ => $hash->{$_} // $obj->{space}{$_} } qw(top bottom left center right)
-    };
-    $obj->_set_inset;
+    %from or return undef;
+    my $lines = $obj->{__LINES__} = {};
+    for my $p (qw(t b)) {
+	my $how = $how{$p} // '';
+	$lines->{$part{$p}} =
+	    $how eq 'draw' ? $from{$p}{$part{$p}} // '' : $how eq 'blank' ? ' ' : '';
+    }
+    for my $p (qw(l r c)) {
+	my $e = $from{$p} && $from{$p}{$part{$p}};
+	my @r = ref $e ? @$e : $e // ();
+	my @row = @r ? map { $r[$_ % @r] } 0 .. 2 : ('') x 3;
+	if (($how{$p} // '') eq 'blank') {
+	    @row = map { $obj->_fill($_) x length $row[1] } 0 .. 2;
+	} else {
+	    # The top (bottom) row is for the line there.  Without the
+	    # line, or with that of another style when this one has none,
+	    # the middle row goes through.
+	    for ([ 0, 't' ], [ 2, 'b' ]) {
+		my($i, $line) = @$_;
+		$row[$i] = $row[1]
+		    unless ($how{$line} // '') eq 'draw'
+		    and $from{$p} && ($from{$p} == $from{$line}
+				      or length($from{$p}{$part{$line}} // ''));
+	    }
+	}
+	$lines->{$part{$p}} = \@row;
+    }
+    $obj;
+}
+
+# What fills the row (0: top, 1: middle, 2: bottom) where there is no
+# line of an edge or the center: the top (bottom) line, or a space
+sub _fill {
+    my($obj, $row) = @_;
+    my $line = ($obj->{__LINES__}{top}, '', $obj->{__LINES__}{bottom})[$row];
+    length $line ? $line : ' ';
 }
 
 # The margin between the lines and the text, on the left and the right
@@ -596,146 +543,20 @@ sub style {
 sub inset {
     my $obj = shift;
     return @{$obj->{__INSET__}} unless @_;
-    $obj->{__INSET__} = [ @_[0, 1] ];
-    $obj->_set_inset;
-}
-
-# Make the strings of the border from the lines and the inset.  The
-# margin is the top (bottom) line on that row, and spaces on the others.
-sub _set_inset {
-    my $obj = shift;
-    my $lines = $obj->{__LINES__};
-    my($l, $r) = @{$obj->{__INSET__}};
-    my @fill = map { length ? $_ : " " } $lines->{top}, " ", $lines->{bottom};
-    my %margin = (left => [ 0, $l ], center => [ $r, $l ], right => [ $r, 0 ]);
-    my %new = map { $_ => $lines->{$_} } qw(top bottom);
-    for my $place (keys %margin) {
-	my($before, $after) = @{$margin{$place}};
-	my $add = sub {
-	    my @r = ref $_[0] ? @{$_[0]} : $_[0];
-	    [ map { $fill[$_] x $before . $r[$_ % @r] . $fill[$_] x $after } 0 .. 2 ];
-	};
-	my $e = $lines->{$place};
-	$new{$place} = ref $e && ref $e->[0]	# a list for each page
-	    ? [ map { $add->($_) } @$e ] : $add->($e);
-    }
-    $obj->{__CURRENT__} = \%new;
+    $obj->{__INSET__} = [ @_ ];
     $obj;
 }
 
-#
-# Make a style of %$style which draws the parts in $draw (t, b, l, r,
-# c: top, bottom, left, right, center), leaves the parts in $blank
-# blank, and closes up the others.  A blank top or bottom is a line of
-# spaces, where labels are shown.  A blank left, right or center
-# keeps its width: the top or bottom line on those rows, and spaces on
-# the middle rows.  A closed up one is removed, and the panes get its
-# columns.
-#
-# STYLE+STYLE: each part is taken from the last style which draws it
-# or leaves it blank (all the parts, for a style without them), and the
-# parts named by none are closed up.  An edge or the center of a style
-# without the top (bottom) line is a line through the top (bottom) row,
-# as the line of another style may be there.
-sub _combine {
-    my $obj = shift;
-    my %key = (t => 'top', b => 'bottom', l => 'left', r => 'right', c => 'center');
-    my(%src, %how);
-    for (@_) {
-	my($name, $draw, $blank) = @$_;
-	$draw //= 'tblrc';
-	$blank //= '';
-	for my $p (qw(t b l r c)) {
-	    my $how = index($draw, $p) >= 0 ? 'draw'
-		: index($blank, $p) >= 0 ? 'blank' : next;
-	    $src{$p} = $name;
-	    $how{$p} = $how;
-	}
-    }
-    my $line = sub { defined $_[0] && $_[0] ne '' };
-    my $through = sub {
-	my($e, $top, $bottom) = @_;
-	my @r = ref $e ? @$e : ($e);
-	my @x = map { $r[$_ % @r] } 0 .. 2;	# as get_by_style
-	$x[0] = $x[1] unless $top;
-	$x[2] = $x[1] unless $bottom;
-	\@x;
-    };
-    my %base;
-    for my $p (qw(t b l r c)) {
-	my $key = $key{$p};
-	my $style = defined $src{$p} ? $obj->{$src{$p}} : do {
-	    $base{$key} = '';
-	    next;
-	};
-	my $e = $style->{$key};
-	if ($p =~ /[lrc]/ and defined $e) {
-	    my @line = map { $line->($style->{$_}) } qw(top bottom);
-	    $e = ref $e && ref $e->[0]	# a list for each page
-		? [ map { $through->($_, @line) } @$e ]
-		: $through->($e, @line);
-	}
-	$base{$key} = $e if defined $e;
-    }
-    my($draw, $blank) = map {
-	my $h = $_;
-	join '', grep { ($how{$_} // '') eq $h } qw(t b l r c);
-    } qw(draw blank);
-    _parts(\%base, $draw, $blank);
-}
-
-sub _parts {
-    my($style, $draw, $blank) = @_;
-    my %how = map {
-	$_ => index($draw, $_) >= 0 ? 'draw' : index($blank, $_) >= 0 ? 'blank' : 'close'
-    } qw(t b l r c);
-    my $new = clone $style;
-    $new->{$_} //= '' for qw(top bottom);
-    my $fill = sub {
-	my($f, $w) = @_;
-	return ' ' x $w if $f eq '';
-	my $s = $f x $w;
-	$s = substr($s, 0, length($s) - 1) while ansi_width($s) > $w;
-	$s . ' ' x ($w - ansi_width($s));
-    };
-    # top, middle and bottom rows of one list of an entry
-    my $rows = sub {
-	my $e = shift;
-	my @r = ref $e ? @$e : ($e);
-	[ map { $r[$_ % @r] } 0 .. 2 ];	# as get_by_style
-    };
-    my $convert = sub {
-	my($e, $how) = @_;
-	return [ ('') x 3 ] if $how eq 'close';
-	my $r = $rows->($e);
-	if ($how eq 'blank') {
-	    my $line = sub { $how{$_[0]} eq 'draw' ? $new->{$_[1]} : '' };
-	    $r->[0] = $fill->($line->(t => 'top'),    ansi_width($r->[0]));
-	    $r->[1] = ' ' x ansi_width($r->[1]);
-	    $r->[2] = $fill->($line->(b => 'bottom'), ansi_width($r->[2]));
-	}
-	$r->[0] = $r->[1] if $how{t} ne 'draw';
-	$r->[2] = $r->[1] if $how{b} ne 'draw';
-	$r;
-    };
-    for my $place (qw(left right center)) {
-	my $e = $new->{$place} // next;
-	my $how = $how{substr $place, 0, 1};
-	$new->{$place} = ref $e && ref $e->[0]	# a list for each page
-	    ? [ map { $convert->($_, $how) } @$e ]
-	    : $convert->($e, $how);
-    }
-    for ([ t => 'top' ], [ b => 'bottom' ]) {
-	my($letter, $key) = @$_;
-	$new->{$key} = { draw => $new->{$key}, blank => ' ', close => '' }->{$how{$letter}};
-    }
-    $new;
-}
-
+# The top or bottom line, or the string of the left, right or center on
+# the row, with the margin
 sub get {
-    my $obj = shift;
-    $obj->get_by_style('__CURRENT__', @_) // $obj->get_by_style('__DEFAULT__', @_)
-	// die;
+    my($obj, $place, $row) = @_;
+    my $line = $obj->{__LINES__}{$place};
+    ref $line or return $line;
+    $row //= 0;
+    my($l, $r) = $obj->inset;
+    my $fill = $obj->_fill($row);
+    ($place eq 'left' ? '' : $fill x $r) . $line->[$row] . ($place eq 'right' ? '' : $fill x $l);
 }
 
 # The sizes of the parts: the lines of the top and the bottom (0 or
@@ -743,11 +564,11 @@ sub get {
 # right.  The inset is apart from them.
 sub geometry {
     my $obj = shift;
-    my $width = sub { length $obj->get_by_style("__LINES__", @_) };
+    my $lines = $obj->{__LINES__};
     (
-     (map { $_ => $width->($_) > 0 ? 1 : 0 } qw(top bottom)),
-     (map { $_ => $width->($_) } qw(left center right)),
-     inset => join(",", $obj->inset),
+     (map { $_ => length $lines->{$_} ? 1 : 0 } qw(top bottom)),
+     (map { $_ => length $lines->{$_}[0] } qw(left center right)),
+     inset => join(',', $obj->inset),
     );
 }
 
@@ -758,21 +579,6 @@ sub add_style {
 	$template{$name} = $style;
     }
     $obj;
-}
-
-sub get_by_style ($ $$;$$) {
-    my $obj = shift;
-    my($style, $place, $position, $page) = (shift, shift, shift//0, shift//0);
-    my $hash = $obj->{$style} // return undef;
-    my $entry = $hash->{$place} // return undef;
-    if (not ref $entry) {
-	return $entry;
-    } elsif (@$entry == 0) {
-	return undef;
-    } else {
-	my $target = ref $entry->[0] ? $entry->[$page / @$entry] : $entry;
-	return $target->[$position % @$target];
-    }
 }
 
 1;

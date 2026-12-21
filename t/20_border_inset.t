@@ -17,8 +17,8 @@ $ENV{HOME} = File::Spec->rel2abs('t/home');
 
 App::ansicolumn::Border->add_style(
     t_lines => { top => '-', left => '|', center => '|', right => '|', bottom => '=' },
-    t_pages => { top => '-', center => [ [ 'a' ], [ 'b' ] ], bottom => '-' },
     t_open  => { left => '|', center => '|', right => '|' },
+    t_empty => { left => [], center => '|' },
 );
 
 {
@@ -42,12 +42,6 @@ App::ansicolumn::Border->add_style(
 
     $b->style('t_open');
     is $b->get('left', 0), '|  ', 'without the top line the margin is spaces';
-}
-
-{
-    my $b = App::ansicolumn::Border->new('t_pages')->inset(1, 0);
-    is_deeply $b->{__CURRENT__}{center},
-	[ [ 'a-', 'a ', 'a-' ], [ 'b-', 'b ', 'b-' ] ], 'a list for each page';
 }
 
 my $stdin = join '', map "$_\n", 1 .. 8;
@@ -115,6 +109,9 @@ is rows('fat_frame', 'right'), '█/█/█',   'fat-frame has no margin on the 
 is rows('right_bracket', 'right'), '┐/│/┘', 'right-bracket';
 is rows('shadow', 'left'), '  /  / ▀',    'the shadow does not start at the edge';
 is rows('hline', 'center'), ' ─/  / ─',   'hline is broken between the panes';
+is rows('t_empty', 'left'), ' / / ',     'an empty list is no line';
+is rows('bracket+line:c', 'left'), '┌ /│ /└ ', 'the ends stay in a style without the top line';
+is rows('box+vbar', 'center'), rows('vbar', 'center'), 'all the parts of the last one';
 
 # as many panes of -S as fit: the last one is not followed by the center
 for (qw(none vbar box)) {
