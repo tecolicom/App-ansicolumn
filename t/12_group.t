@@ -44,7 +44,7 @@ sub panes {
 
 sub group { join $GS, @_ }
 
-my @P = qw(-C3 -S10 --no-border --intact);
+my @P = qw(-C3 -S10 --no-border --inset=0 --intact);
 
 # a group which goes over the bottom goes to the next pane
 {
@@ -103,7 +103,7 @@ my @P = qw(-C3 -S10 --no-border --intact);
 # without --intact, the separator is left in the text
 {
     my $in = join "\n", 'a', group(qw(g1 g2)), "b\n";
-    like(out($in, qw(-C1 -S10 --no-border)), qr/g1${GS}g2/, 'without --intact: the separator is left');
+    like(out($in, qw(-C1 -S10 --no-border --inset=0)), qr/g1${GS}g2/, 'without --intact: the separator is left');
 }
 
 # files side by side are not laid out in panes: no mark is left
@@ -112,7 +112,7 @@ my @P = qw(-C3 -S10 --no-border --intact);
     my @f = map { my $f = "$dir/$_"; open my $fh, '>', $f or die; print $fh $_[0] // ''; $f } qw(x y);
     open my $fh, '>', $f[0] or die; print $fh join("\n", 'a', group(qw(g1 g2)), "b\n"); close $fh;
     open    $fh, '>', $f[1] or die; print $fh "c\n"; close $fh;
-    my $o = out(undef, qw(-V -S10 --no-border --intact), @f);
+    my $o = out(undef, qw(-V -S10 --no-border --inset=0 --intact), @f);
     unlike($o, qr/[\x1D\x1E]/, 'side by side: no mark in the output');
     like($o, qr/^g1\s*$/m, 'side by side: the group is lines');
 }
@@ -121,10 +121,10 @@ my @P = qw(-C3 -S10 --no-border --intact);
 # they are left as they are, as they were before groups
 {
     my $in = "\x1Ers\n\x1Dgs\nplain\n";
-    my $o = out($in, qw(-C1 -S10 --no-border));
+    my $o = out($in, qw(-C1 -S10 --no-border --inset=0));
     like($o, qr/^\x1Ers/m, 'without --intact: RS at the start is left');
     like($o, qr/^\x1Dgs/m, 'without --intact: GS at the start is left');
-    $o = out(undef, qw(-V -S10 --no-border), do {
+    $o = out(undef, qw(-V -S10 --no-border --inset=0), do {
 	my $dir = tempdir(CLEANUP => 1);
 	open my $fh, '>', "$dir/x" or die; print $fh $in; close $fh;
 	"$dir/x";
@@ -136,7 +136,7 @@ my @P = qw(-C3 -S10 --no-border --intact);
 # of a group, nor between those of a table kept intact
 {
     my $in = join "\n", 'a', group(qw(g1 g2 g3)), 'b', "t1\x1Ft2", "c\n";
-    my $p = panes(out($in, qw(-C1 -S10 --no-border --intact -p)), 1);
+    my $p = panes(out($in, qw(-C1 -S10 --no-border --inset=0 --intact -p)), 1);
     is_deeply($p->[0], [ 'a', '', 'g1', 'g2', 'g3', '', 'b', '', 't1', 't2', '', 'c' ],
 	      '-p: no empty line in a group or a table');
 }

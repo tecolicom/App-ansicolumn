@@ -19,6 +19,9 @@ If the list has single item, it is used on all positions.  If the
 second item exists, it is used on middle position.  Third item is for
 bottom position.
 
+The strings are the lines only.  The margin between the lines and the
+text is added by the C<inset> method, a column on the left by default.
+
 Class method C<add_style> can be used to add new border style.
 
 This is experimental implementation and subject to change.
@@ -36,7 +39,7 @@ my %template = (
     space => {
 	top    => '',
 	left   => '',
-	center => '  ',
+	center => '',
 	right  => '',
 	bottom => '',
     },
@@ -47,28 +50,28 @@ my %template = (
 	right  => '',
 	bottom => '',
     },
-    side  => { right => ' ' , left => ' ' },
-    left  => { right => ''  , left => '  ' },
+    side  => { right => '' , left => '' },
+    left  => { right => ''  , left => '' },
     line => {
-	center => "│ ", # "\x{2502} "
+	center => "│", # "\x{2502}"
     },
     fat_line => {
-	center => [ "█ ", "░ " ], # "\x{2588} "
+	center => [ "█", "░" ], # "\x{2588}"
     },
     vbar => {
-	center => [ "╷ "  , # "\x{2577} "
-		    "│ "  , # "\x{2502} "
-		    "╵ " ], # "\x{2575} "
+	center => [ "╷"  , # "\x{2577}"
+		    "│"  , # "\x{2502}"
+		    "╵" ], # "\x{2575}"
     },
     thick_vbar => {
-	center => [ "▗ "  , # "\x{2597} "
-		    "▐ "  , # "\x{2590} "
-		    "▝ " ], # "\x{259D} "
+	center => [ "▗"  , # "\x{2597}"
+		    "▐"  , # "\x{2590}"
+		    "▝" ], # "\x{259D}"
     },
     fat_vbar => {
-	center => [ "▄ "  , # "\x{2584} "
-		    "█ "  , # "\x{2588} "
-		    "▀ " ], # "\x{2580} "
+	center => [ "▄"  , # "\x{2584}"
+		    "█"  , # "\x{2588}"
+		    "▀" ], # "\x{2580}"
     },
     hline => {
 	top    => "─",
@@ -80,9 +83,9 @@ my %template = (
 	bottom => "─",
     },
     stick => {
-	center => [ "╻ "  , # "\x{2577} "
-		    "│ "  , # "\x{2502} "
-		    "╹ " ], # "\x{2575} "
+	center => [ "╻"  , # "\x{2577}"
+		    "│"  , # "\x{2502}"
+		    "╹" ], # "\x{2575}"
     },
     ascii_frame => {
 	top    => "-",
@@ -100,35 +103,35 @@ my %template = (
     },
     c_box => {
 	top          =>   '*',
-	left         => [ '/**',
-			  '/* ' ],
-	center       => [ '**/ /**',
-			  ' */ /* ' ],
-	right        => [ '**/',
-			  ' */' ],
+	left         => [ '/*',
+			  '/*' ],
+	center       => [ '*/ /*',
+			  '*/ /*' ],
+	right        => [ '*/',
+			  '*/' ],
 	bottom       =>   '*',
     },
     c_box2 => {
 	top          =>   '*',
-	left         => [ '/**',
-			  ' * ',
-			  ' **' ],
-	center       => [ '** /**',
-			  ' *  * ',
-			  '**/ **' ],
-	right        => [ '** ',
-			  ' * ',
-			  '**/' ],
+	left         => [ '/*',
+			  ' *',
+			  ' *' ],
+	center       => [ '* /*',
+			  '*  *',
+			  '*/ *' ],
+	right        => [ '* ',
+			  '* ',
+			  '*/' ],
 	bottom       =>   '*',
     },
     box => {
 	top    =>     "─",
-	left   => [  "┌─"  ,
-		     "│ "  ,
-		     "└─" ],
-	center => [ "┐┌─"  ,
-		    "││ "  ,
-		    "┘└─" ],
+	left   => [  "┌"  ,
+		     "│"  ,
+		     "└" ],
+	center => [ "┐┌"  ,
+		    "││"  ,
+		    "┘└" ],
 	right  => [ "┐"    ,
 		    "│"    ,
 		    "┘"   ],
@@ -136,12 +139,12 @@ my %template = (
     },
     dash_box => {
 	top    =>     "╴",
-	left   => [  "╷╴"  ,
-		     "╷ "  ,
-		     "╶╶" ],
-	center => [ "╴╷╴"  ,
-		    "╵╷ "  ,
-		    "╵╶╶" ],
+	left   => [  "╷"  ,
+		     "╷"  ,
+		     "╶" ],
+	center => [ "╴╷"  ,
+		    "╵╷"  ,
+		    "╵╶" ],
 	right  => [ "╴"    ,
 		    "╵"    ,
 		    "╵"   ],
@@ -149,12 +152,12 @@ my %template = (
     },
     round_box => {
 	top    =>     "─",
-	left   => [  "╭─"  ,
-		     "│ "  ,
-		     "╰─" ],
-	center => [ "╮╭─"  ,
-		    "││ "  ,
-		    "╯╰─" ],
+	left   => [  "╭"  ,
+		     "│"  ,
+		     "╰" ],
+	center => [ "╮╭"  ,
+		    "││"  ,
+		    "╯╰" ],
 	right  => [ "╮"    ,
 		    "│"    ,
 		    "╯"   ],
@@ -192,9 +195,9 @@ my %template = (
 	left   => [ ""  ,
 		    ""  ,
 		    "" ],
-	center => [ "┬─"  ,
-		    "│ "  ,
-		    "┴─" ],
+	center => [ "┬"  ,
+		    "│"  ,
+		    "┴" ],
 	right  => [ ""   ,
 		    ""   ,
 		    ""  ],
@@ -202,24 +205,24 @@ my %template = (
     frame => {
 	top    =>    "─",
 	bottom =>    "─",
-	left   => [ "┌─"  ,
-		    "│ "  ,
-		    "└─" ],
-	center => [ "┬─"  ,
-		    "│ "  ,
-		    "┴─" ],
+	left   => [ "┌"  ,
+		    "│"  ,
+		    "└" ],
+	center => [ "┬"  ,
+		    "│"  ,
+		    "┴" ],
 	right  => [ "┐"   ,
 		    "│"   ,
 		    "┘"  ],
     },
     dash_frame => {
 	top    =>     "╴",
-	left   => [  "╷╴"  ,
-		     "╷ "  ,
-		     "╶╶" ],
-	center => [  "╴╴"  ,
-		     "╵ "  ,
-		     "└╶" ],
+	left   => [  "╷"  ,
+		     "╷"  ,
+		     "╶" ],
+	center => [  "╴"  ,
+		     "╵"  ,
+		     "└" ],
 	right  => [ "╴"    ,
 		    "╵"    ,
 		    "╵"   ],
@@ -227,12 +230,12 @@ my %template = (
     },
     page_frame => {
 	top    =>    "─",
-	left   => [ "┌─"  ,
-		    "│ "  ,
-		    "└─" ],
-	center => [ "──"  ,
-		    "  "  ,
-		    "──" ],
+	left   => [ "┌"  ,
+		    "│"  ,
+		    "└" ],
+	center => [ ""  ,
+		    ""  ,
+		    "" ],
 	right  => [ "┐"   ,
 		    "│"   ,
 		    "┘"  ],
@@ -243,12 +246,12 @@ my %template = (
 	left   => [ " "  ,
 		    " "  ,
 		    "▝" ],
-	center => [ " ▖ " ,
-		    " ▌ " ,
-		    "▀▘▝" ],
-	right  => [ " ▖" ,
-		    " ▌" ,
-		    "▀▘" ],
+	center => [ "▖ " ,
+		    "▌ " ,
+		    "▘▝" ],
+	right  => [ "▖" ,
+		    "▌" ,
+		    "▘" ],
 	bottom =>   "▀",
     },
     shadow => {
@@ -256,90 +259,90 @@ my %template = (
 	left   => [ " "  ,
 		    " "  ,
 		    " " ],
-	center => [ " ▄ " ,
-		    " █ " ,
-		    "▀▀ " ],
-	right  => [ " ▄" ,
-		    " █" ,
-		    "▀▀" ],
+	center => [ "▄ " ,
+		    "█ " ,
+		    "▀ " ],
+	right  => [ "▄" ,
+		    "█" ,
+		    "▀" ],
 	bottom =>   "▀",
     },
     thin_shadow_box => {
 	top    =>   "─",
-	left   => [ "┌─"  ,
-		    "│ "  ,
-		    "└▄" ],
-	center => [ "─┐ ┌─"  ,
-		    " ▐ │ "  ,
-		    "▄▟ └▄" ],
-	right  => [ "─┐" ,
-		    " ▐" ,
-		    "▄▟" ],
+	left   => [ "┌"  ,
+		    "│"  ,
+		    "└" ],
+	center => [ "┐ ┌"  ,
+		    "▐ │"  ,
+		    "▟ └" ],
+	right  => [ "┐" ,
+		    "▐" ,
+		    "▟" ],
 	bottom =>   "▄",
     },
     shadow_box => {
 	top    =>   "─",
-	left   => [ "┌─"  ,
-		    "│ "  ,
-		    "└▄" ],
-	center => [ "─┐ ┌─"  ,
-		    " ▐▌│ "  ,
-		    "▄▟▌└▄" ],
-	right  => [ "─┐ " ,
-		    " ▐▌" ,
-		    "▄▟▌" ],
+	left   => [ "┌"  ,
+		    "│"  ,
+		    "└" ],
+	center => [ "┐ ┌"  ,
+		    "▐▌│"  ,
+		    "▟▌└" ],
+	right  => [ "┐ " ,
+		    "▐▌" ,
+		    "▟▌" ],
 	bottom =>   "▄",
     },
     fat_box => {
 	top    =>   "▀",
-	left   => [ "█▀"  ,
-		    "█ "  ,
-		    "█▄" ],
-	center => [ "▀█ █▀"  ,
-		    " █ █ "  ,
-		    "▄█ █▄" ],
-	right  => [ "▀█" ,
-		    " █" ,
-		    "▄█" ],
+	left   => [ "█"  ,
+		    "█"  ,
+		    "█" ],
+	center => [ "█ █"  ,
+		    "█ █"  ,
+		    "█ █" ],
+	right  => [ "█" ,
+		    "█" ,
+		    "█" ],
 	bottom =>   "▄",
     },
     very_fat_box => {
 	top    =>   "█",
-	left   => [ "███"  ,
-		    "██ "  ,
-		    "███" ],
-	center => [ "███  ███"  ,
-		    " ██  ██ "  ,
-		    "███  ███" ],
-	right  => [ "███" ,
-		    " ██" ,
-		    "███" ],
+	left   => [ "██"  ,
+		    "██"  ,
+		    "██" ],
+	center => [ "██  ██"  ,
+		    "██  ██"  ,
+		    "██  ██" ],
+	right  => [ "██" ,
+		    "██" ,
+		    "██" ],
 	bottom =>   "█",
     },
     fat_frame => {
 	top    =>   "▀",
-	left   => [ "█▀"  ,
-		    "█ "  ,
-		    "█▄" ],
-	center => [ "▀█▀"  ,
-		    " █ "  ,
-		    "▄█▄" ],
-	right  => [ "▀█" ,
-		    " █" ,
-		    "▄█" ],
+	left   => [ "█"  ,
+		    "█"  ,
+		    "█" ],
+	center => [ "█"  ,
+		    "█"  ,
+		    "█" ],
+	right  => [ "█" ,
+		    "█" ,
+		    "█" ],
 	bottom =>   "▄",
     },
     very_fat_frame => {
 	top    =>   "█",
-	left   => [ "███"  ,
-		    "██ "  ,
-		    "███" ],
-	center => [ "████"  ,
-		    " ██ "  ,
-		    "████" ],
-	right  => [ "███" ,
-		    " ██" ,
-		    "███" ],
+	left   => [ "██"  ,
+		    "██"  ,
+		    "██" ],
+	center => [ "██"  ,
+		    "██"  ,
+		    "██" ],
+	right  => [ "██" ,
+		    "██" ,
+		    "██" ],
 	bottom =>   "█",
     },
     fat_dash_box => {
@@ -352,7 +355,7 @@ my %template = (
     fat_dash_frame => {
 	top    => "▘",
 	left   => [ "▘", "▘", "▚" ],
-	center => [ "▚▘", "▗ ", "▗▗" ],
+	center => [ "▚", "▗", "▗" ],
 	right  => [ "▚", "▗", "▗" ],
 	bottom => "▗",
     },
@@ -365,37 +368,37 @@ my %template = (
     },
     checker_box => {
 	top    => "▘",
-	left   => [ "▚▘", "▚ ", "▚▗" ],
-	center => [ "▚ ▚▘", "▚ ▚ ", "▚ ▚▗" ],
+	left   => [ "▚", "▚", "▚" ],
+	center => [ "▚ ▚", "▚ ▚", "▚ ▚" ],
 	right  => "▚",
 	bottom => "▗",
     },
     checker_frame => {
 	top    => "▘",
-	left   => [ "▚▘", "▚ ", "▚▗" ],
-	center => [ "▚▘", "▚ ", "▚▗" ],
+	left   => [ "▚", "▚", "▚" ],
+	center => [ "▚", "▚", "▚" ],
 	right  => "▚",
 	bottom => "▗",
     },
     comb => {
 	top    =>    "─",
-	left   => [ "┌─"  ,
-		    "│ "  ,
-		    "│ " ],
-	center => [ "┬─"  ,
-		    "│ "  ,
-		    "│ " ],
+	left   => [ "┌"  ,
+		    "│"  ,
+		    "│" ],
+	center => [ "┬"  ,
+		    "│"  ,
+		    "│" ],
 	right  => [ "┐"   ,
 		    "│"   ,
 		    "│"  ],
     },
     rake => {
-	left   => [ "│ "  ,
-		    "│ "  ,
-		    "└─" ],
-	center => [ "│ "  ,
-		    "│ "  ,
-		    "┴─" ],
+	left   => [ "│"  ,
+		    "│"  ,
+		    "└" ],
+	center => [ "│"  ,
+		    "│"  ,
+		    "┴" ],
 	right  => [ "│"   ,
 		    "│"   ,
 		    "┘"  ],
@@ -426,25 +429,25 @@ my %template = (
 		    "│" ],
     },
     dumbbell => {
-	center => [ "▄ "  , # "\x{2584} "
-		    "│ "  , # "\x{2502} "
-		    "▀ " ], # "\x{2580} "
+	center => [ "▄"  , # "\x{2584}"
+		    "│"  , # "\x{2502}"
+		    "▀" ], # "\x{2580}"
     },
     ribbon => {
-	center => [ "┌┐ "  , # "\x{250c}\x{2510}"
-		    "││ "  , # "\x{2502}\x{2502}"
-		    "└┘ " ], # "\x{2514}\x{2518}"
-	left => ' ',
+	center => [ "┌┐"  , # "\x{250c}\x{2510}"
+		    "││"  , # "\x{2502}\x{2502}"
+		    "└┘" ], # "\x{2514}\x{2518}"
+	left => '',
     },
     round_ribbon => {
-	center => [ "╭╮ "  , # "\x{256D}\x{256E}"
-		    "││ "  , # "\x{2502}\x{2502}"
-		    "╰╯ " ], # "\x{2570}\x{256F}"
+	center => [ "╭╮"  , # "\x{256D}\x{256E}"
+		    "││"  , # "\x{2502}\x{2502}"
+		    "╰╯" ], # "\x{2570}\x{256F}"
     },
     double_ribbon => {
-	center => [ "╔╗ "  , # "\x{2554}\x{2557}"
-		    "║║ "  , # "\x{2551}\x{2551}"
-		    "╚╝ " ], # "\x{255A}\x{255D}"
+	center => [ "╔╗"  , # "\x{2554}\x{2557}"
+		    "║║"  , # "\x{2551}\x{2551}"
+		    "╚╝" ], # "\x{255A}\x{255D}"
     },
     corner => {
 	top    => " ",
@@ -462,35 +465,35 @@ my %template = (
     },
     bracket => {
 	top    => "",
-	left   => [ "┌ ", "│ ", "└ " ],
-	center => [ " ┐ ┌ ", " │ │ ", " ┘ └ " ],
-	right  => [ " ┐", " │" , " ┘" ],
+	left   => [ "┌", "│", "└" ],
+	center => [ "┐ ┌", "│ │", "┘ └" ],
+	right  => [ "┐", "│" , "┘" ],
 	bottom => "",
     },
     side_bracket => {
 	top    => "",
-	left   => [ "┌ ", "│ ", "└ " ],
-	center => [ " ╷ ", " │ ", " ╵ " ],
-	right  => [ " ┐", " │" , " ┘" ],
+	left   => [ "┌", "│", "└" ],
+	center => [ "╷", "│", "╵" ],
+	right  => [ "┐", "│" , "┘" ],
 	bottom => "",
     },
     left_bracket => {
 	top    => "",
-	left   => [ "┌ ", "│ ", "└ " ],
-	center  => [ "┌ ", "│ ", "└ " ],
+	left   => [ "┌", "│", "└" ],
+	center  => [ "┌", "│", "└" ],
 	bottom => "",
     },
     right_bracket => {
 	top    => "",
-	center => [ " ┐ ", " │ " , " ┘ " ],
-	right  => [ " ┐", " │" , " ┘ " ],
+	center => [ "┐", "│" , "┘" ],
+	right  => [ "┐", "│" , "┘" ],
 	bottom => "",
     },
     paren => {
 	top    => "",
-	left   => [ "⎛ ", "⎜ ", "⎝ " ],
-	center => [ " ⎞ ⎛ ", " ⎟ ⎜ ", " ⎠ ⎝ " ],
-	right  => [ " ⎞", " ⎟" , " ⎠" ],
+	left   => [ "⎛", "⎜", "⎝" ],
+	center => [ "⎞ ⎛", "⎟ ⎜", "⎠ ⎝" ],
+	right  => [ "⎞", "⎟" , "⎠" ],
 	bottom => "",
     },
     );
@@ -522,7 +525,7 @@ for my $style (keys %template) {
 sub new {
     my $class = shift;
     my $style = @_ ? shift : '__DEFAULT__';
-    (bless { %template, __INSET__ => [ 0, 0 ] }, $class)->style($style);
+    (bless { %template, __INSET__ => [ 1, 0 ] }, $class)->style($style);
 }
 
 sub styles {

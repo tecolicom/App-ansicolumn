@@ -89,9 +89,9 @@ is bs('line:c'), bs('line'), 'line has only the center';
 unlike bs('line:t'), qr/│/, 'line:t has no center';
 
 # the others are closed up
-is head(run('-P5', '--border', '--bs=frame:c'), 1), "1                  │ 6\n", 'frame:c';
+is head(run('-P5', '--border', '--bs=frame:c'), 1), " 1                 │ 6\n", 'frame:c';
 is head(run('-P5', '--border', '--bs=frame:rbc'), 1),
-    "1                 │ 5                 │\n", 'frame:rbc';
+    " 1                 │ 5                 │\n", 'frame:rbc';
 is bs('frame:rb:'), bs('frame:rb'), 'frame:rb: is frame:rb';
 
 # -DRAW names the parts not to draw
@@ -111,7 +111,7 @@ isnt bs('frame:-l'),     bs('frame:-l:l'),       'frame:-l is not frame:-l:l';
 {
     my $out = bs('frame:rc:t');
     like +(split /\n/, $out)[0], qr/^ +│ +│$/, 'frame:rc:t has a blank top line, the lines through it';
-    like +(split /\n/, $out)[1], qr/^1 /, 'frame:rc:t text on the second line';
+    like +(split /\n/, $out)[1], qr/^ 1 /, 'frame:rc:t text on the second line';
     my $bottom = bs('frame:rc:b');
     my @line = split /\n/, $bottom;
     like $line[5], qr/1\/3/, 'frame:rc:b shows the label on the blank line';

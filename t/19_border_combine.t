@@ -36,14 +36,14 @@ is bs('box::c+line:c'), bs('box+line:c'), 'an empty DRAW is the parts not in BLA
 
 {
     my $l = lines('box:tb+vbar:c');
-    like $l->[0], qr/^─+│ ─+$/, 'a part of a style without the top line goes through it';
-    like $l->[1], qr/^1 +│ 5/, 'left and right closed up';
+    like $l->[0], qr/^─+│─+$/, 'a part of a style without the top line goes through it, without a gap';
+    like $l->[1], qr/^ 1 +│ 5/, 'left and right closed up';
     unlike join("\n", @$l), qr/[╷╵]/, 'no end of the line of vbar';
 }
 
 {
     my $out = ac->new(qw(-DB -w80 -C2), '--bs=frame:rb+line:c', '--ask-geometry')->exec('');
-    is $out, "top=0 bottom=1 left=0 center=2 right=1 inset=0,0 width=80 panes=2 span=38\n",
+    is $out, "top=0 bottom=1 left=0 center=1 right=1 inset=1,0 width=80 panes=2 span=38\n",
 	'--ask-geometry';
 }
 

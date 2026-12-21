@@ -49,6 +49,7 @@ ansicolumn \[options\] \[file ...\]
     --pane-osc           mark the start of each pane by an OSC
     --ask-geometry       print the sizes of the border and the panes
     --border-style=#     border style
+    --inset=#[,#]        margin between the border and the text (default 1,0)
     --label X=Y          pane border label
     --page-label X=Y     page border label
     --mark X=Y           mark of %L %R %U %D in labels (LEFT=<)
@@ -511,13 +512,14 @@ default, from the standard input.
     text to the width of the pane before giving it to **ansicolumn**.
 
         $ ansicolumn -DBP20 -w80 -C2 --bs=heavy-box --ask-geometry
-        top=1 bottom=1 left=2 center=3 right=1 width=80 panes=2 span=37 height=20
+        top=1 bottom=1 left=1 center=2 right=1 inset=1,0 width=80 panes=2 span=37 height=20
 
     `top` and `bottom` are the lines of the top and the bottom of the
     border (0 or 1), and `left`, `center` and `right` are the columns
-    of the left and the right edges and between the panes, with the parts
-    of the border style (see **--border-style**); they are all 0 without
-    the border.  `width` is the width of the output.
+    of the lines on the left and the right edges and between the panes, with
+    the parts of the border style (see **--border-style**).  `inset` is the
+    margin on the left and the right of the text (see **--inset**), which
+    is not counted in them.  They are all 0 without the border.  `width` is the width of the output.
 
     `panes` and `span`, the number of the panes and the width of each,
     are printed only when they do not depend on the input: when the
@@ -556,7 +558,8 @@ default, from the standard input.
 
     Set the border style.  The default style is `box`, which encloses
     each pane with box-drawing characters.  The special style `random`
-    chooses a random style.
+    chooses a random style.  A style has the lines only: the margin between
+    the lines and the text is given by the `--inset` option.
 
     Sample styles:
     none,
@@ -634,11 +637,23 @@ default, from the standard input.
         __PERL__
         App::ansicolumn::Border->add_style(
             myheart  => {
-            left   => [ "\N{WHITE HEART SUIT} ", "\N{BLACK HEART SUIT} " ],
-            center => [ "\N{WHITE HEART SUIT} ", "\N{BLACK HEART SUIT} " ],
+            left   => [ "\N{WHITE HEART SUIT}", "\N{BLACK HEART SUIT}" ],
+            center => [ "\N{WHITE HEART SUIT}", "\N{BLACK HEART SUIT}" ],
             right  => [ "\N{WHITE HEART SUIT}" , "\N{BLACK HEART SUIT}"  ],
         },
         );
+
+- **--inset**=_left_\[,_right_\] (DEFAULT: `1,0`)
+
+    Set the margin between the lines of the border and the text, on the
+    left and the right side of each pane.  A single number is for both
+    sides: `--inset=1` is `--inset=1,1`.
+
+    The margin does not depend on the border style.  It is there with
+    `--border=none` (and `--no-border`), and for a part of the style
+    closed up, too; use `--inset=0` to use these columns for the text.
+    On the rows of the top and bottom lines, the margin is a part of the
+    line.  This option has no effect when the border is not enabled.
 
 - **--label** _position_=_string_
 

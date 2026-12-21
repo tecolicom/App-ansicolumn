@@ -65,7 +65,7 @@ is col('--inset=3'), col(), '--inset without the border changes nothing';
     is length($l[0]), 40, 'the top line with a label keeps the width';
     like $l[0], qr/^┌─* 1 ─+┐┌─* 2 ─+┐$/, 'the labels on the top line';
     is length($l[1]), 40, 'the width of a line';
-    like $l[1], qr/^│   1 .*  ││   4 .*  │$/, 'the margin on both sides';
+    like $l[1], qr/^│  1 .*  ││  4 .*  │$/, 'the margin on both sides';
 }
 
 for my $bad (qw(-1 a 1,2,3 1, ,1)) {
@@ -73,5 +73,47 @@ for my $bad (qw(-1 a 1,2,3 1, ,1)) {
     isnt $? >> 8, 0, "--inset=$bad fails";
     like $out, qr/^\Q$bad\E: Invalid inset\.$/m, "--inset=$bad message";
 }
+
+# the built-in styles have the lines only, and the margin is 1,0
+
+is_deeply [ App::ansicolumn::Border->new->inset ], [ 1, 0 ], 'inset is 1,0 by default';
+
+{
+    # a column of the margin: spaces on the middle row, and on the top
+    # and the bottom row the line, or spaces without the line
+    my $margin = sub {
+	my($s, $place, $i) = @_;
+	my @row = map { substr $s->get($place, $_), $i, 1 } 0 .. 2;
+	my @line = map { length ? $_ : ' ' } $s->get('top'), '', $s->get('bottom');
+	3 == grep { $row[$_] eq $line[$_] } 0 .. 2;
+    };
+    my @bad;
+    for my $name (grep !/^t_/, App::ansicolumn::Border->new->styles) {
+	my $s = App::ansicolumn::Border->new($name)->inset(0, 0);
+	for ([ left => -1 ], [ center => 0 ], [ center => -1 ], [ right => 0 ]) {
+	    my($place, $i) = @$_;
+	    my %w = map { length $s->get($place, $_) => 1 } 0 .. 2;
+	    push @bad, "$name.$place: rows differ in width" if keys %w > 1;
+	    push @bad, "$name.$place: has a margin"
+		if length $s->get($place) and $margin->($s, $place, $i);
+	}
+    }
+    is_deeply \@bad, [], 'no built-in style has a margin';
+}
+
+sub rows {
+    my($style, $place) = @_;
+    my $b = App::ansicolumn::Border->new($style);
+    join '/', map { $b->get($place, $_) } 0 .. 2;
+}
+is rows('box',  'left'),   '┌─/│ /└─',    'box left, as it was';
+is rows('box',  'center'), '┐┌─/││ /┘└─', 'box center, as it was';
+is rows('vbar', 'left'),   ' / / ',       'vbar has the margin on the left';
+is rows('vbar', 'center'), '╷ /│ /╵ ',    'vbar center, as it was';
+is rows('none', 'left'),   ' / / ',       'none has the margin, too';
+is rows('fat_frame', 'right'), '█/█/█',   'fat-frame has no margin on the right';
+is rows('right_bracket', 'right'), '┐/│/┘', 'right-bracket';
+is rows('shadow', 'left'), '  /  / ▀',    'the shadow does not start at the edge';
+is rows('hline', 'center'), ' ─/  / ─',   'hline is broken between the panes';
 
 done_testing;

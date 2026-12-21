@@ -58,7 +58,7 @@ sub panes {
     \@pane;
 }
 
-my @P = qw(-C3 -S10 --no-border --intact);
+my @P = qw(-C3 -S10 --no-border --inset=0 --intact);
 
 # --intact: lines joined by US, some of them groups joined by GS
 {

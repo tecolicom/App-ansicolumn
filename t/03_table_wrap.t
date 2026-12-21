@@ -166,7 +166,7 @@ is(ac->new('-t', '-A', '-w', 20)->exec("a bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"),
     is(scalar(grep { $_ == $w[0] } @w), scalar @w, 'padding-wrap: all lines equal width');
 }
 
-is(ac->new('-V', '-c', '60', '--no-border', '--cell', '20,10', 't/data/para1.txt', 't/data/para2.txt')->exec(''),
+is(ac->new('-V', '-c', '60', '--no-border', '--inset=0', '--cell', '20,10', 't/data/para1.txt', 't/data/para2.txt')->exec(''),
    read_text('t/data/parallel-baseline.txt'), 'parallel-unchanged');
 
 {

@@ -14,7 +14,7 @@ $ENV{HOME} = File::Spec->rel2abs('t/home');
 
 sub pages {
     my $stdin = shift;
-    ac->new(qw(--pages -V --no-filename --border=none -C3 -c30), @_)->exec($stdin);
+    ac->new(qw(--pages -V --no-filename --border=none --inset=0 -C3 -c30), @_)->exec($stdin);
 }
 
 # what mdee gives: a formfeed just before the first line of the next file
@@ -62,7 +62,7 @@ a
 END
 
 # -V without --pages does not fill panes, and leaves a formfeed in the text
-like(ac->new(qw(-V --no-filename --border=none -c30))->exec("a\fb\n"), qr/^\fb/m,
+like(ac->new(qw(-V --no-filename --border=none --inset=0 -c30))->exec("a\fb\n"), qr/^\fb/m,
      'a formfeed is left in the parallel view');
 
 done_testing;

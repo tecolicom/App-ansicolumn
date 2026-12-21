@@ -40,7 +40,7 @@ sub panes {
 sub need { my $n = shift; "\e]2674;need=$n\e\\@_" }
 sub text { join "\n", @_, '' }
 
-my @P = qw(-C3 -S10 --no-border --height=6);
+my @P = qw(-C3 -S10 --no-border --inset=0 --height=6);
 my @T = qw(t1 t2 t3 t4);
 
 {
@@ -132,7 +132,7 @@ my @T = qw(t1 t2 t3 t4);
     my $dir = tempdir(CLEANUP => 1);
     my @f = map { "$dir/$_" } qw(x y);
     for (@f) { open my $fh, '>', $_ or die; print $fh text('a', need(4, 'h')) }
-    unlike(out(undef, qw(-V -S10 --no-border), @f), qr/2674/, 'side by side: taken out');
+    unlike(out(undef, qw(-V -S10 --no-border --inset=0), @f), qr/2674/, 'side by side: taken out');
     unlike(out(text(need(4, 'a b')), '-t'), qr/2674/, 'table: taken out');
     unlike(out(text(need(4, 'a'), 'b')), qr/2674/, 'no height: taken out');
 }
