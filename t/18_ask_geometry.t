@@ -35,7 +35,7 @@ is(ask(qw(-w80)),
    "panes decided by the input: not printed");
 
 is(ask(qw(-B -w80 -S20 --bs=box)),
-   "top=1 bottom=1 left=1 center=2 right=1 inset=1,0 width=80 panes=3 span=17\n",
+   "top=1 bottom=1 left=1 center=2 right=1 inset=1,0 width=80 panes=4 span=17\n",
    "pane width given");
 
 is(ask(qw(-DB -w80 -C2 --bs=c-box)),

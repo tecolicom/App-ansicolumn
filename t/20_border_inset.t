@@ -116,4 +116,13 @@ is rows('right_bracket', 'right'), '┐/│/┘', 'right-bracket';
 is rows('shadow', 'left'), '  /  / ▀',    'the shadow does not start at the edge';
 is rows('hline', 'center'), ' ─/  / ─',   'hline is broken between the panes';
 
+# as many panes of -S as fit: the last one is not followed by the center
+for (qw(none vbar box)) {
+    my $less = $_ eq "vbar" ? 78 : 79;	# vbar has no line on the right
+    like ask(qw(-B -w80 -S20), "--bs=$_"), qr/ panes=4 /, "-S20 -w80 --bs=$_: four panes";
+    like ask("-w$less", qw(-B -S20), "--bs=$_"), qr/ panes=3 /, "-S20 -w$less --bs=$_: three panes";
+    is length((split /\n/, ac->new(qw(-B -w80 -S20 --height=6), "--bs=$_", '--cm=BORDER=')
+	->exec(join '', map "$_\n", 1 .. 24) =~ s/^(.*)$/sprintf '%-80s', $1/gemr)[0]), 80, "$_: within the width";
+}
+
 done_testing;

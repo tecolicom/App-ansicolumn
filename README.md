@@ -385,7 +385,7 @@ default, from the standard input.
     Print border.  Automatically enabled by the `--page` option.  If the
     optional _style_ is given, it is used as the border style and takes
     precedence over the `--border-style` option.  Use `--border=none` to
-    disable it.
+    draw no line, with `--inset=0` to leave no margin, either.
 
     The border style is specified by the `--border-style` option.
 
@@ -519,7 +519,8 @@ default, from the standard input.
     of the lines on the left and the right edges and between the panes, with
     the parts of the border style (see **--border-style**).  `inset` is the
     margin on the left and the right of the text (see **--inset**), which
-    is not counted in them.  They are all 0 without the border.  `width` is the width of the output.
+    is not counted in them.  They are all 0 without the border.  `width`
+    is the width of the output.
 
     `panes` and `span`, the number of the panes and the width of each,
     are printed only when they do not depend on the input: when the

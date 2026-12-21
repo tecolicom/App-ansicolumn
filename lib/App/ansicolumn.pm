@@ -651,7 +651,7 @@ sub set_horizontal {
 	$span = ($width + $obj->border_width('center')) / $panes;
     } else {
 	$span = $obj->pane_width || roundup($claim, $unit);
-	$panes = $obj->pane || $width / $span || 1;
+	$panes = $obj->pane || ($width + $obj->border_width('center')) / $span || 1;
     }
     $span -= $obj->border_width('center');
     $span < 1 and die "Not enough space.\n";

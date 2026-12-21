@@ -104,13 +104,13 @@ cpanm --installdeps .
 # デフォルトオプションの設定
 option default --no-white-space
 
-# カスタムボーダースタイルの定義
+# カスタムボーダースタイルの定義（線だけ。余白は --inset）
 __PERL__
 App::ansicolumn::Border->add_style(
     mystyle => {
-        left   => "< ",
-        center => "| ",
-        right  => " >",
+        left   => "<",
+        center => "|",
+        right  => ">",
     },
 );
 ```

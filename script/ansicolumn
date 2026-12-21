@@ -411,7 +411,7 @@ Insert an empty line between every pair of successive non-empty lines.
 Print border.  Automatically enabled by the C<--page> option.  If the
 optional I<style> is given, it is used as the border style and takes
 precedence over the C<--border-style> option.  Use C<--border=none> to
-disable it.
+draw no line, with C<--inset=0> to leave no margin, either.
 
 The border style is specified by the C<--border-style> option.
 
@@ -545,7 +545,8 @@ border (0 or 1), and C<left>, C<center> and C<right> are the columns
 of the lines on the left and the right edges and between the panes, with
 the parts of the border style (see B<--border-style>).  C<inset> is the
 margin on the left and the right of the text (see B<--inset>), which
-is not counted in them.  They are all 0 without the border.  C<width> is the width of the output.
+is not counted in them.  They are all 0 without the border.  C<width>
+is the width of the output.
 
 C<panes> and C<span>, the number of the panes and the width of each,
 are printed only when they do not depend on the input: when the
