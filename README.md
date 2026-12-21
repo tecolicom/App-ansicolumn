@@ -572,6 +572,25 @@ default, from the standard input.
     always up-to-date.  See \`perldoc -m App::ansicolumn::Border\` for
     actual data.
 
+    A style may be followed by `:` and the parts of it to draw: `t`,
+    `b`, `l`, `r` and `c` for the top line, the bottom line, the left
+    and right edges at both ends, and the center between the panes
+    (`n`, `s`, `w`, `e` may be used for `t`, `b`, `l`, `r`).
+    The parts not given are closed up: the top and bottom lines are not
+    drawn, and the panes get the columns of the edges and the center.
+    After another `:`, the parts to leave blank may be given: a blank
+    top or bottom line is a line of spaces, where labels are still shown,
+    and a blank edge or center keeps its width.  With `-` at the start,
+    the letters before the second colon name the parts not to draw.
+    Labels are shown only on a line which is drawn or left blank.
+
+        --border=frame:rc     a line on the right of every pane
+        --border=frame:rbc    the same with the bottom line, for page numbers
+        --border=frame:rbc:l  the same, the left edge left blank
+        --border=frame:rc:b   page numbers without the bottom line
+        --border=box:tblr:c   box without the lines between the panes
+        --border=box:-c       the same, the space between closed up
+
     You can define your own style in a module or startup file.  For
     example, put the following lines in your `$HOME/.ansicolumnrc` file.
 
