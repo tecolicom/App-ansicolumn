@@ -43,7 +43,7 @@ is bs('box::c+line:c'), bs('box+line:c'), 'an empty DRAW is the parts not in BLA
 
 {
     my $out = ac->new(qw(-DB -w80 -C2), '--bs=frame:rb+line:c', '--ask-geometry')->exec('');
-    is $out, "top=0 bottom=1 left=0 center=2 right=1 width=80 panes=2 span=38\n",
+    is $out, "top=0 bottom=1 left=0 center=2 right=1 inset=0,0 width=80 panes=2 span=38\n",
 	'--ask-geometry';
 }
 

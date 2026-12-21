@@ -118,6 +118,7 @@ use Getopt::EX::Hashed 1.0701; {
     has border              => ' :s      ' ; has B => '' , action => sub { $_->border = '' } ;
     has no_border           => '         ' , action => sub { $_->border = 'none' } ;
     has border_style        => ' =s   bs ' , default => 'box' ;
+    has inset               => ' =s      ' ;
     has label               => ' =s%     ' , default => {} ;
     has page_label          => ' =s%     ' , default => {} ;
     has mark                => ' =s%     ' , default => {} ;
@@ -391,11 +392,19 @@ sub setup_options {
 	->load_params(@{$obj->colormap});
     $obj->{COLOR} = sub { $cm->color(@_) };
 
+    ## --inset
+    my @inset;
+    if (defined(my $inset = $obj->inset)) {
+	$inset =~ /^(\d+)(?:,(\d+))?\z/a or die "$inset: Invalid inset.\n";
+	@inset = ($1, $2 // $1);
+    }
+
     ## --border
     if ($obj->border) {
 	my $style = $obj->border_style;
 	($obj->{BORDER} = App::ansicolumn::Border->new)
 	    ->style($style) // die "$style: Unknown style.\n";
+	$obj->{BORDER}->inset(@inset) if @inset;
     }
 
     $obj;
@@ -612,8 +621,8 @@ sub expand_tab {
 sub ask_geometry_out {
     my $obj = shift;
     my %b = $obj->{BORDER} ? $obj->{BORDER}->geometry
-	: map { $_ => 0 } qw(top bottom left center right);
-    my @out = map { "$_=$b{$_}" } qw(top bottom left center right);
+	: ((map { $_ => 0 } qw(top bottom left center right)), inset => '0,0');
+    my @out = map { "$_=$b{$_}" } qw(top bottom left center right inset);
     push @out, "width=" . $obj->get_width;
     if ($obj->pane_width or ($obj->widen and $obj->pane)) {
 	$obj->set_horizontal(0);

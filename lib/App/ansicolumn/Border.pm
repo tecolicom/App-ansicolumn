@@ -522,7 +522,7 @@ for my $style (keys %template) {
 sub new {
     my $class = shift;
     my $style = @_ ? shift : '__DEFAULT__';
-    (bless { %template }, $class)->style($style);
+    (bless { %template, __INSET__ => [ 0, 0 ] }, $class)->style($style);
 }
 
 sub styles {
@@ -580,9 +580,43 @@ sub style {
 	$hash = defined $draw
 	    ? _parts($obj->{$style}, $draw, $blank) : $obj->{$style};
     }
-    $obj->{__CURRENT__} //= {};
-    # %{$obj->{__CURRENT__}} = %{$obj->{$style}}
-    %{$obj->{__CURRENT__}} = map { $_ => $hash->{$_} } keys %$hash;
+    # the lines alone: a part which the style does not have is of space
+    $obj->{__LINES__} = {
+	map { $_ => $hash->{$_} // $obj->{space}{$_} } qw(top bottom left center right)
+    };
+    $obj->_set_inset;
+}
+
+# The margin between the lines and the text, on the left and the right
+# of the text.  It is not a part of the style, and is there for a part
+# closed up, too.
+sub inset {
+    my $obj = shift;
+    return @{$obj->{__INSET__}} unless @_;
+    $obj->{__INSET__} = [ @_[0, 1] ];
+    $obj->_set_inset;
+}
+
+# Make the strings of the border from the lines and the inset.  The
+# margin is the top (bottom) line on that row, and spaces on the others.
+sub _set_inset {
+    my $obj = shift;
+    my $lines = $obj->{__LINES__};
+    my($l, $r) = @{$obj->{__INSET__}};
+    my @fill = map { length ? $_ : " " } $lines->{top}, " ", $lines->{bottom};
+    my %margin = (left => [ 0, $l ], center => [ $r, $l ], right => [ $r, 0 ]);
+    my %new = map { $_ => $lines->{$_} } qw(top bottom);
+    for my $place (keys %margin) {
+	my($before, $after) = @{$margin{$place}};
+	my $add = sub {
+	    my @r = ref $_[0] ? @{$_[0]} : $_[0];
+	    [ map { $fill[$_] x $before . $r[$_ % @r] . $fill[$_] x $after } 0 .. 2 ];
+	};
+	my $e = $lines->{$place};
+	$new{$place} = ref $e && ref $e->[0]	# a list for each page
+	    ? [ map { $add->($_) } @$e ] : $add->($e);
+    }
+    $obj->{__CURRENT__} = \%new;
     $obj;
 }
 
@@ -702,13 +736,15 @@ sub get {
 }
 
 # The sizes of the parts: the lines of the top and the bottom (0 or
-# 1), and the columns of the left, the center and the right, counted
-# as ansicolumn counts them for the width of the panes.
+# 1), and the columns of the lines of the left, the center and the
+# right.  The inset is apart from them.
 sub geometry {
     my $obj = shift;
+    my $width = sub { length $obj->get_by_style("__LINES__", @_) };
     (
-     (map { $_ => length($obj->get($_)) > 0 ? 1 : 0 } qw(top bottom)),
-     (map { $_ => length($obj->get($_)) } qw(left center right)),
+     (map { $_ => $width->($_) > 0 ? 1 : 0 } qw(top bottom)),
+     (map { $_ => $width->($_) } qw(left center right)),
+     inset => join(",", $obj->inset),
     );
 }
 
