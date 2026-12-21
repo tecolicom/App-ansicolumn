@@ -636,6 +636,17 @@ sub get {
 	// die;
 }
 
+# The sizes of the parts: the lines of the top and the bottom (0 or
+# 1), and the columns of the left, the center and the right, counted
+# as ansicolumn counts them for the width of the panes.
+sub geometry {
+    my $obj = shift;
+    (
+     (map { $_ => length($obj->get($_)) > 0 ? 1 : 0 } qw(top bottom)),
+     (map { $_ => length($obj->get($_)) } qw(left center right)),
+    );
+}
+
 sub add_style {
     my $obj = shift;
     die if @_ % 2;

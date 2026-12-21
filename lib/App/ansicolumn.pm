@@ -114,6 +114,7 @@ use Getopt::EX::Hashed 1.0701; {
     has pagebreak           => ' !       ' , default => 1 ;
     has intact              => ' !       ' ;
     has pane_osc            => ' !       ' ;
+    has ask_geometry        => ' !       ' ;
     has border              => ' :s      ' ; has B => '' , action => sub { $_->border = '' } ;
     has no_border           => '         ' , action => sub { $_->border = 'none' } ;
     has border_style        => ' =s   bs ' , default => 'box' ;
@@ -278,6 +279,8 @@ sub perform {
     $obj->getopt || pod2usage(2);
 
     $obj->setup_options;
+
+    return $obj->ask_geometry_out if $obj->ask_geometry;
 
     # --mark: an unknown name is an error, with or without a label
     $obj->_marks;
@@ -599,6 +602,26 @@ sub expand_tab {
 	$text = $rest;
     } while ($text ne '');
     ($result, $width);
+}
+
+# --ask-geometry: the sizes of the border and the panes, as one line
+# of key=value, without reading the input.  The panes and the span are
+# printed only when they do not depend on the input (the number of the
+# panes with --widen, or the width of the pane), and the height only
+# when it is given.
+sub ask_geometry_out {
+    my $obj = shift;
+    my %b = $obj->{BORDER} ? $obj->{BORDER}->geometry
+	: map { $_ => 0 } qw(top bottom left center right);
+    my @out = map { "$_=$b{$_}" } qw(top bottom left center right);
+    push @out, "width=" . $obj->get_width;
+    if ($obj->pane_width or ($obj->widen and $obj->pane)) {
+	$obj->set_horizontal(0);
+	push @out, "panes=" . $obj->panes, "span=" . $obj->span;
+    }
+    push @out, "height=" . $obj->height if $obj->height;
+    print "@out\n";
+    return 0;
 }
 
 sub set_horizontal {

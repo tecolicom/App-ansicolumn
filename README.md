@@ -47,6 +47,7 @@ ansicolumn \[options\] \[file ...\]
     --intact             keep lines joined by US as they are,
                          and those joined by GS in one pane
     --pane-osc           mark the start of each pane by an OSC
+    --ask-geometry       print the sizes of the border and the panes
     --border-style=#     border style
     --label X=Y          pane border label
     --page-label X=Y     page border label
@@ -501,6 +502,28 @@ default, from the standard input.
     from where the OSCs are, and can put the text in the order of the
     panes, so that the text of a pane is selected and copied as a whole
     from a PDF.  **nup** gives this option when it makes a PDF.
+
+- **--ask-geometry**
+
+    Print the sizes of the border and the panes in one line, and exit
+    without reading the input.  The line is of `key=value`, separated by
+    spaces, so that a program in any language can read it, to fold the
+    text to the width of the pane before giving it to **ansicolumn**.
+
+        $ ansicolumn -DBP20 -w80 -C2 --bs=heavy-box --ask-geometry
+        top=1 bottom=1 left=2 center=3 right=1 width=80 panes=2 span=37 height=20
+
+    `top` and `bottom` are the lines of the top and the bottom of the
+    border (0 or 1), and `left`, `center` and `right` are the columns
+    of the left and the right edges and between the panes, with the parts
+    of the border style (see **--border-style**); they are all 0 without
+    the border.  `width` is the width of the output.
+
+    `panes` and `span`, the number of the panes and the width of each,
+    are printed only when they do not depend on the input: when the
+    number of the panes is given with **--widen** (which **-D**, **-P** and
+    **-U** set), or the width of the pane is given with **-S**.
+    `height`, the height of the page, is printed when it is given.
 
 - **--**\[**no-**\]**pagebreak**
 
