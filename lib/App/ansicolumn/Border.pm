@@ -530,43 +530,51 @@ sub styles {
     grep { $_ !~ /^__/ } sort keys %$obj;
 }
 
+# STYLE:DRAW:BLANK draws the parts in DRAW, leaves the parts in BLANK
+# blank, and closes up the others.  -DRAW names the parts not to draw.
+# Return the name of the style, and DRAW and BLANK (DRAW is undefined
+# without them).
+sub _piece {
+    my($obj, $s) = @_;
+    my($draw, $blank);
+    my($name, $rest) = split /:/, $s, 2;
+    if (defined $rest) {
+	($draw, $blank) = split /:/, $rest, 2;
+	$blank //= '';
+	my $minus = $draw =~ s/^-//;
+	for ($draw, $blank) {
+	    /^[tblrcnswe]*\z/ or die "$s: Unknown border part.\n";
+	    tr[nswe][tblr];
+	}
+	$draw = join '', grep { index($draw, $_) < 0 } qw(t b l r c)
+	    if $minus;
+    }
+    if ($name =~ /^random$/i) {
+	my @styles = $obj->styles;
+	$name = $styles[rand @styles];
+    }
+    ($name =~ tr[-][_]r, $draw, $blank);
+}
+
 sub style {
     my $obj = shift;
-    my($draw, $blank);
-    my $style = do {
-	if (@_) {
-	    my $s = shift;
-	    # STYLE:DRAW:BLANK draws the parts in DRAW, leaves the parts in
-	    # BLANK blank, and closes up the others.  -DRAW names the
-	    # parts not to draw.
-	    (my $name, my $rest) = split /:/, $s, 2;
-	    if (defined $rest) {
-		($draw, $blank) = split /:/, $rest, 2;
-		$blank //= '';
-		my $minus = $draw =~ s/^-//;
-		for ($draw, $blank) {
-		    /^[tblrcnswe]*\z/ or die "$s: Unknown border part.\n";
-		    tr[nswe][tblr];
-		}
-		$draw = join '', grep { index($draw, $_) < 0 } qw(t b l r c)
-		    if $minus;
-	    }
-	    if ($name =~ /^random$/i) {
-		my @styles = $obj->styles;
-		$styles[rand @styles];
-	    } else {
-		$obj->{__STYLE__} = $s =~ tr[-][_]r;
-		$name =~ tr[-][_]r;
-	    }
-	} else {
-	    return $obj->{__STYLE__};
-	}
-    };
-    undef $draw if defined $draw
-	and 5 == grep { index($draw, $_) >= 0 } qw(t b l r c);
-    $obj->{$style} or return undef;
-    my $hash = defined $draw
-	? _parts($obj->{$style}, $draw, $blank) : $obj->{$style};
+    return $obj->{__STYLE__} unless @_;
+    my $s = shift;
+    # STYLE+STYLE: the parts of the styles together (see _combine)
+    my @pieces = map { [ $obj->_piece($_) ] } split /\+/, $s, -1;
+    $obj->{$_->[0]} or return undef for @pieces;
+    $obj->{__STYLE__} = $s =~ tr[-][_]r
+	unless @pieces == 1 and $s =~ /^random(?::|$)/i;
+    my $hash;
+    if (@pieces > 1) {
+	$hash = $obj->_combine(@pieces);
+    } else {
+	my($style, $draw, $blank) = @{$pieces[0]};
+	undef $draw if defined $draw
+	    and 5 == grep { index($draw, $_) >= 0 } qw(t b l r c);
+	$hash = defined $draw
+	    ? _parts($obj->{$style}, $draw, $blank) : $obj->{$style};
+    }
     $obj->{__CURRENT__} //= {};
     # %{$obj->{__CURRENT__}} = %{$obj->{$style}}
     %{$obj->{__CURRENT__}} = map { $_ => $hash->{$_} } keys %$hash;
@@ -582,6 +590,58 @@ sub style {
 # the middle rows.  A closed up one is removed, and the panes get its
 # columns.
 #
+# STYLE+STYLE: each part is taken from the last style which draws it
+# or leaves it blank (all the parts, for a style without them), and the
+# parts named by none are closed up.  An edge or the center of a style
+# without the top (bottom) line is a line through the top (bottom) row,
+# as the line of another style may be there.
+sub _combine {
+    my $obj = shift;
+    my %key = (t => 'top', b => 'bottom', l => 'left', r => 'right', c => 'center');
+    my(%src, %how);
+    for (@_) {
+	my($name, $draw, $blank) = @$_;
+	$draw //= 'tblrc';
+	$blank //= '';
+	for my $p (qw(t b l r c)) {
+	    my $how = index($draw, $p) >= 0 ? 'draw'
+		: index($blank, $p) >= 0 ? 'blank' : next;
+	    $src{$p} = $name;
+	    $how{$p} = $how;
+	}
+    }
+    my $line = sub { defined $_[0] && $_[0] ne '' };
+    my $through = sub {
+	my($e, $top, $bottom) = @_;
+	my @r = ref $e ? @$e : ($e);
+	my @x = map { $r[$_ % @r] } 0 .. 2;	# as get_by_style
+	$x[0] = $x[1] unless $top;
+	$x[2] = $x[1] unless $bottom;
+	\@x;
+    };
+    my %base;
+    for my $p (qw(t b l r c)) {
+	my $key = $key{$p};
+	my $style = defined $src{$p} ? $obj->{$src{$p}} : do {
+	    $base{$key} = '';
+	    next;
+	};
+	my $e = $style->{$key};
+	if ($p =~ /[lrc]/ and defined $e) {
+	    my @line = map { $line->($style->{$_}) } qw(top bottom);
+	    $e = ref $e && ref $e->[0]	# a list for each page
+		? [ map { $through->($_, @line) } @$e ]
+		: $through->($e, @line);
+	}
+	$base{$key} = $e if defined $e;
+    }
+    my($draw, $blank) = map {
+	my $h = $_;
+	join '', grep { ($how{$_} // '') eq $h } qw(t b l r c);
+    } qw(draw blank);
+    _parts(\%base, $draw, $blank);
+}
+
 sub _parts {
     my($style, $draw, $blank) = @_;
     my %how = map {

@@ -614,6 +614,16 @@ default, from the standard input.
         --border=box:tblr:c   box without the lines between the panes
         --border=box:-c       the same, the space between closed up
 
+    Styles joined by `+` are put together: each part is taken from the
+    last style which draws it or leaves it blank, a style without the
+    parts giving all of them, and the parts given by none are closed up.
+    An edge or the center of a style without the top or bottom line goes
+    through the row of the line of another style.  The corners are not
+    joined.
+
+        --border=box+heavy-box:c     box with the center of heavy-box
+        --border=frame:rb+line:c     the right and bottom of frame, and a line between
+
     You can define your own style in a module or startup file.  For
     example, put the following lines in your `$HOME/.ansicolumnrc` file.
 
