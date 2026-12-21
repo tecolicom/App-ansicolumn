@@ -394,7 +394,8 @@ section.
 
 =item B<-S>#, B<--pane-width>=#, B<--pw>=#
 
-Specify the span of each pane.  This includes border spaces.  See
+Specify the span of each pane.  This includes the border and its margin
+(see B<--inset>).  See
 L</CALCULATION> section.
 
 =item B<-W>, B<--widen>
@@ -447,7 +448,9 @@ changes the unit size.
 
 Each column has at least a single character margin on the right side so
 that they are not placed back-to-back.  This option specifies the
-margin width.
+margin width.  With the border, the space between the panes is made by
+the border style and C<--inset>, and this option has no effect unless
+both take no column.
 
 =item B<--linestyle>=C<none>|C<truncate>|C<wrap>|C<wordwrap>, B<--ls>=C<...>
 

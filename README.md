@@ -368,7 +368,8 @@ default, from the standard input.
 
 - **-S**#, **--pane-width**=#, **--pw**=#
 
-    Specify the span of each pane.  This includes border spaces.  See
+    Specify the span of each pane.  This includes the border and its margin
+    (see **--inset**).  See
     ["CALCULATION"](#calculation) section.
 
 - **-W**, **--widen**
@@ -421,7 +422,9 @@ default, from the standard input.
 
     Each column has at least a single character margin on the right side so
     that they are not placed back-to-back.  This option specifies the
-    margin width.
+    margin width.  With the border, the space between the panes is made by
+    the border style and `--inset`, and this option has no effect unless
+    both take no column.
 
 - **--linestyle**=`none`|`truncate`|`wrap`|`wordwrap`, **--ls**=`...`
 

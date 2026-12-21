@@ -70,7 +70,7 @@ cpanm --installdeps .
 3. **lib/App/ansicolumn/Border.pm** - ボーダースタイルシステム
    - マルチペイン出力の装飾的な枠線を管理
    - `add_style()` クラスメソッドで新しいボーダースタイルを登録
-   - 各スタイルは right, center, left, top, bottom の要素を持つ
+   - 各スタイルは right, center, left, top, bottom の要素を持つ（線だけ。余白は `inset()` で付ける）
    - 豊富な定義済みスタイル（box, frame, shadow など）
 
 4. **lib/App/ansicolumn/default.pm** - デフォルトオプションエイリアス
