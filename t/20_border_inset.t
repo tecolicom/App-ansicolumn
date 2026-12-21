@@ -68,9 +68,9 @@ for my $bad (qw(-1 a 1,2,3 1, ,1)) {
     like $out, qr/^\Q$bad\E: Invalid inset\.$/m, "--inset=$bad message";
 }
 
-# the built-in styles have the lines only, and the margin is 1,0
+# the built-in styles have the lines only, and the margin is 1 on both sides
 
-is_deeply [ App::ansicolumn::Border->new->inset ], [ 1, 0 ], 'inset is 1,0 by default';
+is_deeply [ App::ansicolumn::Border->new->inset ], [ 1, 1 ], "inset is 1 on both sides by default";
 
 {
     # a column of the margin: spaces on the middle row, and on the top
@@ -100,15 +100,15 @@ sub rows {
     my $b = App::ansicolumn::Border->new($style);
     join '/', map { $b->get($place, $_) } 0 .. 2;
 }
-is rows('box',  'left'),   '┌─/│ /└─',    'box left, as it was';
-is rows('box',  'center'), '┐┌─/││ /┘└─', 'box center, as it was';
-is rows('vbar', 'left'),   ' / / ',       'vbar has the margin on the left';
-is rows('vbar', 'center'), '╷ /│ /╵ ',    'vbar center, as it was';
-is rows('none', 'left'),   ' / / ',       'none has the margin, too';
-is rows('fat_frame', 'right'), '█/█/█',   'fat-frame has no margin on the right';
-is rows('right_bracket', 'right'), '┐/│/┘', 'right-bracket';
-is rows('shadow', 'left'), '  /  / ▀',    'the shadow does not start at the edge';
-is rows('hline', 'center'), ' ─/  / ─',   'hline is broken between the panes';
+is rows('box',  'left'),   '┌─/│ /└─',       'box left';
+is rows('box',  'center'), '─┐┌─/ ││ /─┘└─', 'box center: a margin on both sides';
+is rows('vbar', 'left'),   ' / / ',          'vbar has the margin on the left';
+is rows('vbar', 'center'), ' ╷ / │ / ╵ ',    'vbar center';
+is rows('none', 'left'),   ' / / ',          'none has the margin, too';
+is rows('fat_frame', 'right'), '▀█/ █/▄█',   'fat-frame: the margin is a part of the line';
+is rows('right_bracket', 'right'), ' ┐/ │/ ┘', 'right-bracket';
+is rows('shadow', 'left'), '  /  / ▀',       'the shadow does not start at the edge';
+is rows('hline', 'center'), '─ ─/   /─ ─',   'hline is broken between the panes';
 is rows('t_empty', 'left'), ' / / ',     'an empty list is no line';
 is rows('bracket+line:c', 'left'), '┌ /│ /└ ', 'the ends stay in a style without the top line';
 is rows('box+vbar', 'center'), rows('vbar', 'center'), 'all the parts of the last one';

@@ -16,7 +16,7 @@ $ENV{HOME} = File::Spec->rel2abs('t/home');
 
 my $stdin = join '', map "$_\n", 1 .. 12;
 sub run {
-    ac->new(qw(-C2 -w40), "--label=S= %n/%N ", @_)->exec($stdin);
+    ac->new(qw(-C2 -w40 --inset=1,0), "--label=S= %n/%N ", @_)->exec($stdin);
 }
 sub bs {
     my $style = shift;

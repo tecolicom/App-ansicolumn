@@ -19,7 +19,7 @@ $ENV{HOME} = File::Spec->rel2abs('t/home');
 #
 my $stdin = join '', map "$_\n", 1 .. 9;
 sub pages {
-    ac->new(qw(-P5 -C2 -w30 --border), @_)->exec($stdin);
+    ac->new(qw(-P5 -C2 -w30 --border --inset=1,0), @_)->exec($stdin);
 }
 
 # the border lines, top or bottom, of all the pages
@@ -106,7 +106,7 @@ subtest 'end marks' => sub {
 # one, that of the first pane and page
 subtest 'a label in the middle grows to the left first' => sub {
     my $in = join '', map "$_\n", 1 .. 36;	# 12 panes
-    my $out = ac->new(qw(-P5 -C2 -w30 --border), '--label', 'N= %n/%N ')->exec($in);
+    my $out = ac->new(qw(-P5 -C2 -w30 --border --inset=1,0), '--label', 'N= %n/%N ')->exec($in);
     my @top = @{ top($out) };
     is scalar(@top), 6, 'six pages';
     is $top[3], '┌──── 7/12 ───┐┌──── 8/12 ───┐', 'one digit';
@@ -114,14 +114,14 @@ subtest 'a label in the middle grows to the left first' => sub {
     is $top[5], '┌─── 11/12 ───┐┌─── 12/12 ───┐', 'two digits';
 
     # the page number of a page label in the same way
-    $out = ac->new(qw(-P5 -C1 -w15 --border), '--page-label', 'S= %p/%P ')
+    $out = ac->new(qw(-P5 -C1 -w15 --border --inset=1,0), '--page-label', 'S= %p/%P ')
 	->exec(join '', map "$_\n", 1 .. 30);
     my @bottom = @{ bottom($out) };
     is $bottom[8],  '└─── 9/10 ────┘', 'page label: one digit';
     is $bottom[9],  '└── 10/10 ────┘', 'page label: two digits, longer on the left';
 
     # three digits: to the left, then to the right
-    $out = ac->new(qw(-P5 -C1 -w16 --border), '--label', 'S= %n/%N ')
+    $out = ac->new(qw(-P5 -C1 -w16 --border --inset=1,0), '--label', 'S= %n/%N ')
 	->exec(join '', map "$_\n", 1 .. 300);
     @bottom = @{ bottom($out) };
     is $bottom[8],  '└──── 9/100 ───┘', 'three digits: one';
@@ -142,7 +142,7 @@ subtest 'with other text' => sub {
 
 # The files side by side: three files, two panes in a row
 subtest 'parallel' => sub {
-    my $out = ac->new(qw(-V -C2 -w30 --border),
+    my $out = ac->new(qw(-V -C2 -w30 --border --inset=1,0),
 		      '--label', 'NW= %L ', '--label', 'NE= %R ', '--label', 'S= %n/%N ',
 		      qw(t/08_label/a t/08_label/b t/08_label/c))->exec('');
     is_deeply top($out),
@@ -157,7 +157,7 @@ subtest 'parallel' => sub {
 
 # One pane: no mark at all
 subtest 'one pane' => sub {
-    my $out = ac->new(qw(-P5 -C2 -w30 --border),
+    my $out = ac->new(qw(-P5 -C2 -w30 --border --inset=1,0),
 		      '--label', 'NW= %L ', '--label', 'NE= %R ',
 		      '--label', 'SW= %U ', '--label', 'SE= %D ')->exec("1\n2\n");
     is_deeply top($out),    [ '┌─────────────┐' ], 'top';

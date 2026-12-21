@@ -20,7 +20,8 @@ second item exists, it is used on middle position.  Third item is for
 bottom position.
 
 The strings are the lines only.  The margin between the lines and the
-text is added by the C<inset> method, a column on the left by default.
+text is added by the C<inset> method, a column on both sides by
+default.
 
 Class method C<add_style> can be used to add new border style.
 
@@ -449,7 +450,7 @@ sub heavy {
 
 sub new {
     my $class = shift;
-    (bless { %template, __INSET__ => [ 1, 0 ] }, $class)->style(shift // 'none');
+    (bless { %template, __INSET__ => [ 1, 1 ] }, $class)->style(shift // 'none');
 }
 
 sub styles {

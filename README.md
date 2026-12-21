@@ -49,7 +49,7 @@ ansicolumn \[options\] \[file ...\]
     --pane-osc           mark the start of each pane by an OSC
     --ask-geometry       print the sizes of the border and the panes
     --border-style=#     border style
-    --inset=#[,#]        margin between the border and the text (default 1,0)
+    --inset=#[,#]        margin between the border and the text (default 1)
     --label X=Y          pane border label
     --page-label X=Y     page border label
     --mark X=Y           mark of %L %R %U %D in labels (LEFT=<)
@@ -515,7 +515,7 @@ default, from the standard input.
     text to the width of the pane before giving it to **ansicolumn**.
 
         $ ansicolumn -DBP20 -w80 -C2 --bs=heavy-box --ask-geometry
-        top=1 bottom=1 left=1 center=2 right=1 inset=1,0 width=80 panes=2 span=37 height=20
+        top=1 bottom=1 left=1 center=2 right=1 inset=1,1 width=80 panes=2 span=36 height=20
 
     `top` and `bottom` are the lines of the top and the bottom of the
     border (0 or 1), and `left`, `center` and `right` are the columns
@@ -647,7 +647,7 @@ default, from the standard input.
         },
         );
 
-- **--inset**=_left_\[,_right_\] (DEFAULT: `1,0`)
+- **--inset**=_left_\[,_right_\] (DEFAULT: `1`)
 
     Set the margin between the lines of the border and the text, on the
     left and the right side of each pane.  A single number is for both
