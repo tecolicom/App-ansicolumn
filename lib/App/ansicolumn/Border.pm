@@ -29,6 +29,7 @@ use v5.14;
 use warnings;
 use utf8;
 use Data::Dumper;
+use Text::ANSI::Fold::Util qw(ansi_width);
 
 my %template = (
     __DEFAULT__ => 'space',
@@ -531,25 +532,102 @@ sub styles {
 
 sub style {
     my $obj = shift;
+    my($draw, $blank);
     my $style = do {
 	if (@_) {
 	    my $s = shift;
-	    if ($s =~ /^random$/i) {
+	    # STYLE:DRAW:BLANK draws the parts in DRAW, leaves the parts in
+	    # BLANK blank, and closes up the others.  -DRAW names the
+	    # parts not to draw.
+	    (my $name, my $rest) = split /:/, $s, 2;
+	    if (defined $rest) {
+		($draw, $blank) = split /:/, $rest, 2;
+		$blank //= '';
+		my $minus = $draw =~ s/^-//;
+		for ($draw, $blank) {
+		    /^[tblrcnswe]*\z/ or die "$s: Unknown border part.\n";
+		    tr[nswe][tblr];
+		}
+		$draw = join '', grep { index($draw, $_) < 0 } qw(t b l r c)
+		    if $minus;
+	    }
+	    if ($name =~ /^random$/i) {
 		my @styles = $obj->styles;
 		$styles[rand @styles];
 	    } else {
 		$obj->{__STYLE__} = $s =~ tr[-][_]r;
+		$name =~ tr[-][_]r;
 	    }
 	} else {
 	    return $obj->{__STYLE__};
 	}
     };
+    undef $draw if defined $draw
+	and 5 == grep { index($draw, $_) >= 0 } qw(t b l r c);
     $obj->{$style} or return undef;
+    my $hash = defined $draw
+	? _parts($obj->{$style}, $draw, $blank) : $obj->{$style};
     $obj->{__CURRENT__} //= {};
     # %{$obj->{__CURRENT__}} = %{$obj->{$style}}
-    %{$obj->{__CURRENT__}} =
-	map { $_ => $obj->{$style}->{$_} } keys %{$obj->{$style}};
+    %{$obj->{__CURRENT__}} = map { $_ => $hash->{$_} } keys %$hash;
     $obj;
+}
+
+#
+# Make a style of %$style which draws the parts in $draw (t, b, l, r,
+# c: top, bottom, left, right, center), leaves the parts in $blank
+# blank, and closes up the others.  A blank top or bottom is a line of
+# spaces, where labels are shown.  A blank left, right or center
+# keeps its width: the top or bottom line on those rows, and spaces on
+# the middle rows.  A closed up one is removed, and the panes get its
+# columns.
+#
+sub _parts {
+    my($style, $draw, $blank) = @_;
+    my %how = map {
+	$_ => index($draw, $_) >= 0 ? 'draw' : index($blank, $_) >= 0 ? 'blank' : 'close'
+    } qw(t b l r c);
+    my $new = clone $style;
+    $new->{$_} //= '' for qw(top bottom);
+    my $fill = sub {
+	my($f, $w) = @_;
+	return ' ' x $w if $f eq '';
+	my $s = $f x $w;
+	$s = substr($s, 0, length($s) - 1) while ansi_width($s) > $w;
+	$s . ' ' x ($w - ansi_width($s));
+    };
+    # top, middle and bottom rows of one list of an entry
+    my $rows = sub {
+	my $e = shift;
+	my @r = ref $e ? @$e : ($e);
+	[ map { $r[$_ % @r] } 0 .. 2 ];	# as get_by_style
+    };
+    my $convert = sub {
+	my($e, $how) = @_;
+	return [ ('') x 3 ] if $how eq 'close';
+	my $r = $rows->($e);
+	if ($how eq 'blank') {
+	    my $line = sub { $how{$_[0]} eq 'draw' ? $new->{$_[1]} : '' };
+	    $r->[0] = $fill->($line->(t => 'top'),    ansi_width($r->[0]));
+	    $r->[1] = ' ' x ansi_width($r->[1]);
+	    $r->[2] = $fill->($line->(b => 'bottom'), ansi_width($r->[2]));
+	}
+	$r->[0] = $r->[1] if $how{t} ne 'draw';
+	$r->[2] = $r->[1] if $how{b} ne 'draw';
+	$r;
+    };
+    for my $place (qw(left right center)) {
+	my $e = $new->{$place} // next;
+	my $how = $how{substr $place, 0, 1};
+	$new->{$place} = ref $e && ref $e->[0]	# a list for each page
+	    ? [ map { $convert->($_, $how) } @$e ]
+	    : $convert->($e, $how);
+    }
+    for ([ t => 'top' ], [ b => 'bottom' ]) {
+	my($letter, $key) = @$_;
+	$new->{$key} = { draw => $new->{$key}, blank => ' ', close => '' }->{$how{$letter}};
+    }
+    $new;
 }
 
 sub get {
