@@ -2,6 +2,18 @@ Revision history for Perl extension App-ansicolumn
 
 {{$NEXT}}
 
+1.75 2026-12-21T02:57:31Z
+
+    - --border-style takes the parts of the style to draw, as frame:rbc
+      (t b l r c: top, bottom, left and right edges, center), and after
+      a second colon the parts to leave blank, as frame:rbc:l; the others
+      are closed up, and the panes get their columns
+
+    - --highlight shows no background of the style of the highlighter,
+      which ended where each line did (Text::ANSI::Highlight 0.04)
+
+    - --help exits with 0
+
 1.74 2026-12-05T13:48:46Z
 
     - A line which starts with ESC ] 2674 ; need=N ESC \ goes to the next
