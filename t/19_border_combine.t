@@ -26,7 +26,8 @@ sub lines { [ split /\n/, bs(@_) ] }
 is bs('box+box:c'), bs('box'), 'box+box:c is box';
 is bs('heavy-box:c+box'), bs('box'), 'the last one wins';
 is bs('frame+frame::c'), bs('frame:tblr:c'), 'a part left blank by the last one';
-is bs('box::c+line:c'), bs('line:c'), 'a part drawn by the last one';
+is bs('box:-tblrc:c+line:c'), bs('line:c'), 'a part drawn by the last one';
+is bs('box::c+line:c'), bs('box+line:c'), 'an empty DRAW is the parts not in BLANK';
 
 {
     my $l = lines('box+heavy-box:c');

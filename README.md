@@ -605,6 +605,9 @@ default, from the standard input.
     top or bottom line is a line of spaces, where labels are still shown,
     and a blank edge or center keeps its width.  With `-` at the start,
     the letters before the second colon name the parts not to draw.
+    Without the letters, the parts not left blank are drawn: `frame:`,
+    `frame::` and `frame` are the same, `frame::c` leaves only the
+    center blank, and `frame:-tblrc` draws nothing.
     Labels are shown only on a line which is drawn or left blank.
 
         --border=frame:rc     a line on the right of every pane

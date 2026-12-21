@@ -64,12 +64,12 @@ like +(split /\n/, bs('ascii-box:tblr:c'))[-1], qr/^\+-.*-\+$/,
     q(ascii-box:tblr:c bottom line);
 
 {
-    my $none = bs('box::lrc');
-    unlike $none, qr/[─│┌┐└┘]/, 'box::lrc draws no line';
+    my $none = bs('box:-tblrc:lrc');
+    unlike $none, qr/[─│┌┐└┘]/, 'box:-tblrc:lrc draws no line';
     # trailing spaces are stripped: see where the second pane starts
     my $second = sub { (split /\n/, shift)[0] =~ /^\D*\d+\D+(?=\d)/ ? $+[0] : -1 };
     is $second->($none), $second->((split /\n/, bs('box'), 2)[1]),
-	'box::lrc keeps the width';
+	'box:-tblrc:lrc keeps the width';
 }
 
 {
@@ -117,6 +117,12 @@ isnt bs('frame:-l'),     bs('frame:-l:l'),       'frame:-l is not frame:-l:l';
     like $line[5], qr/1\/3/, 'frame:rc:b shows the label on the blank line';
     unlike $line[5], qr/─/, 'frame:rc:b draws no bottom line';
 }
+
+# an empty DRAW draws the parts not in BLANK
+is bs('frame:'), bs('frame'), q(frame: is frame);
+is bs('frame::'), bs('frame'), q(frame:: is frame);
+is bs('fat-frame::c'), bs('fat-frame:tblr:c'), q(fat-frame::c leaves only the center blank);
+isnt bs('frame:-tblrc'), bs('frame'), q(frame:-tblrc draws nothing);
 
 {
     qx{"$^X" -Ilib script/ansicolumn --border --bs=random:r /dev/null 2>&1};

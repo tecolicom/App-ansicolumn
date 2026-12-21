@@ -540,6 +540,7 @@ sub _piece {
     my($name, $rest) = split /:/, $s, 2;
     if (defined $rest) {
 	($draw, $blank) = split /:/, $rest, 2;
+	$draw //= '';		# STYLE:, where split gives nothing
 	$blank //= '';
 	my $minus = $draw =~ s/^-//;
 	for ($draw, $blank) {
@@ -548,6 +549,10 @@ sub _piece {
 	}
 	$draw = join '', grep { index($draw, $_) < 0 } qw(t b l r c)
 	    if $minus;
+	# an empty DRAW draws the parts not in BLANK: STYLE:, STYLE:: and
+	# STYLE are the same, and STYLE::c leaves only the center blank
+	$draw = join '', grep { index($blank, $_) < 0 } qw(t b l r c)
+	    if $draw eq '' and not $minus;
     }
     if ($name =~ /^random$/i) {
 	my @styles = $obj->styles;
