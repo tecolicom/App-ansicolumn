@@ -617,12 +617,25 @@ default, from the standard input.
     center blank, and `frame:-tblrc` draws nothing.
     Labels are shown only on a line which is drawn or left blank.
 
-        --border=frame:c      a line between the panes
-        --border=frame:bc     the same with the bottom line, for page numbers
-        --border=frame:bc:l   the same, the left edge left blank
-        --border=frame:c:b    page numbers without the bottom line
-        --border=box:tblr:c   box without the lines between the panes
-        --border=box:-c       the same, the space between closed up
+    Only a line between the panes, to give the width to the text:
+
+        --border=frame:c
+
+    The same with a line at the bottom, for the page numbers:
+
+        --border=frame:bc --label S=' %n/%N '
+
+    The page numbers without the line, the bottom left blank for them:
+
+        --border=frame:c:b --label S=%n
+
+    A line at the top, for the names of files side by side:
+
+        ansicolumn -V --no-filename --border=frame:tc --label NW=' %F ' old.txt new.txt
+
+    One box around all the panes, with no line between them:
+
+        --border=box:-c
 
     Styles joined by `+` are put together: each part is taken from the
     last style which draws it or leaves it blank, a style without the
@@ -631,8 +644,8 @@ default, from the standard input.
     through the row of the line of another style.  The corners are not
     joined.
 
-        --border=box+heavy-box:c     box with the center of heavy-box
-        --border=frame:rb+line:c     the right and bottom of frame, and a line between
+        --border=heavy-frame:b+frame:c    a heavy line at the bottom, thin ones between
+        --border=heavy-frame:t+frame:bc   a heavy line at the top, thin ones elsewhere
 
     You can define your own style in a module or startup file.  For
     example, put the following lines in your `$HOME/.ansicolumnrc` file.
