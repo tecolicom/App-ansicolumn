@@ -643,10 +643,10 @@ C<frame::> and C<frame> are the same, C<frame::c> leaves only the
 center blank, and C<frame:-tblrc> draws nothing.
 Labels are shown only on a line which is drawn or left blank.
 
-    --border=frame:rc     a line on the right of every pane
-    --border=frame:rbc    the same with the bottom line, for page numbers
-    --border=frame:rbc:l  the same, the left edge left blank
-    --border=frame:rc:b   page numbers without the bottom line
+    --border=frame:c      a line between the panes
+    --border=frame:bc     the same with the bottom line, for page numbers
+    --border=frame:bc:l   the same, the left edge left blank
+    --border=frame:c:b    page numbers without the bottom line
     --border=box:tblr:c   box without the lines between the panes
     --border=box:-c       the same, the space between closed up
 
