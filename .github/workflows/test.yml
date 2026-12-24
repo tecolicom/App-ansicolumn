@@ -19,5 +19,8 @@ jobs:
         with:
           perl-version: ${{ matrix.perl }}
       - run: perl -V
-      - run: cpanm --metacpan --installdeps --notest --quiet .
+      # a file may be missing on the mirror of MetaCPAN: then from CPAN
+      - run: >-
+          cpanm --metacpan --installdeps --notest --quiet . ||
+          cpanm --installdeps --notest --quiet .
       - run: prove -lrv t
