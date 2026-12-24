@@ -94,7 +94,7 @@ Default alias options:
 
 # VERSION
 
-Version 2.00
+Version 2.01
 
 # DESCRIPTION
 
