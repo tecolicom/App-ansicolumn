@@ -188,8 +188,10 @@ default, from the standard input.
     (`--runin`) too when none goes there, so that the table is as wide
     as it may be.  Cells are wrapped at word boundaries, with
     line-break (kinsoku) rules, and tokens longer than the column are
-    split.  A wrapped column is at least 4 columns wide; if even that
-    does not fit, the table overflows.  Per-column widths can be set
+    split.  A wrapped column is at least 4 columns wide with the room for
+    run-in characters.  When the table does not fit so, it is fit without
+    that room, the widest columns cut first, down to 2 columns; if even
+    that does not fit, the table overflows.  Per-column widths can be set
     with the `--cell` option.  Fitting is ignored with `-A` and `-T`.
 
         $ ansicolumn -t -s '|' -w80 table.txt
